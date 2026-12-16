@@ -86,7 +86,7 @@ const SITE = {
      photo に舞台写真のファイル名を書くと、小さな写真付きで表示されます。
      例： { date: "2026.12", title: "『アンフォゲッタブル』", tag: "冬季公演", photo: "stage-2026winter.jpg" },  */
    pastStages: [
-      { date: "2026.12", title: "『アンフォゲッタブル』", tag: "冬季公演", photo: "stage-2026winter.jpg" }, 
+      { date: "2026.12", title: "2026年度冬季公演『アンフォゲッタブル』", tag: "冬季公演", photo: "stage-2026winter.jpg" }, 
                ],
 
   /* ---------- お知らせ（新しいものを上に） ----------
