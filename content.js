@@ -63,22 +63,22 @@ const SITE = {
      ・予約フォームのURL（Googleフォーム等）を reserveUrl に貼ります。
      ・使わない項目は "" にすると表示されません。                         */
   nextStage: {
-    show: true,
-    type: "2026年度 冬季公演",
-    title: "『アンフォ<wbr>ゲッタブル』",
-    credit: "脚本：成井豊　／　演出：トルコ",
-    quote: "未来はきっと変えられる。<br>幸せになれるかどうかは、<br>その勇気があるかどうかなのよ。",
-    synopsis: "伯父が営む骨董屋で働く恭一。恭一は12歳の時に両親を亡くし、伯父の家に引き取られた。それ以来、恭一は伯父の子供たち・倫太郎と唯と、本当の兄弟のように育ってきた。<br>ゴールデンウィーク。恭一は唯に頼まれて、ある女性の観光ガイドを引き受ける。彼女の名前は鈴江ワトソン。世界的に有名な画家の未亡人で、38年ぶりにアメリカから帰国したのだ。<br>頑固な鈴江に振り回される恭一だったが、これも決められた運命だと呟く。恭一には自分の未来が分かるのだ。なぜなら——",
-    date: "2026年12月13日（日）<br>午前の部　開場 11:00 ／ 開演 11:30<br>午後の部　開場 14:30 ／ 開演 15:00<br><small>※開場時間の前でもロビーには入場できます</small>",
-    runtime: "約115分",
-    place: "とりぎん文化会館 小ホール<br><small>〒680-0017 鳥取県鳥取市尚徳町101-5</small>",
-    mapUrl: "https://www.google.com/maps/search/?api=1&query=%E3%81%A8%E3%82%8A%E3%81%8E%E3%82%93%E6%96%87%E5%8C%96%E4%BC%9A%E9%A4%A8",
-    access: "徒歩：JR鳥取駅から若桜街道を県庁方向へ約20分<br>バス：路線バス「県庁日赤前」下車すぐ（鳥取駅バスターミナル 0・3・4番のりば ほか）",
-    price: "入場無料（予約制）",
-    reserveNote: "予約フォームは公演前日（12/12）20時に締め切ります。<br>ご予約されていない方でも当日ご観劇いただけます。",
-    reserveUrl: "https://forms.gle/t8c43ApviWaNWjct6",
-    flyer: "flyer-2026winter.webp",
-    flyerBack: "flyer-2026winter-back.webp",
+    show: false,
+    type: "",
+    title: "",
+    credit: "",
+    quote: "",
+    synopsis: "",
+    date: "",
+    runtime: "",
+    place: "",
+    mapUrl: "",
+    access: "",
+    price: "",
+    reserveNote: "",
+    reserveUrl: "",
+    flyer: "",
+    flyerBack: "",
   },
 
   /* ---------- 過去の公演（新しいものを上に） ----------
@@ -86,6 +86,8 @@ const SITE = {
      photo に舞台写真のファイル名を書くと、小さな写真付きで表示されます。
      例： { date: "2026.12", title: "『アンフォゲッタブル』", tag: "冬季公演", photo: "stage-2026winter.jpg" },  */
   pastStages: [],
+  pastStages: { 
+     date: "2026.12", title: "『アンフォゲッタブル』",  tag: "2026年度冬季公演",  photo: "stage-2026winter.jpg" },
 
   /* ---------- お知らせ（新しいものを上に） ----------
      category は "お知らせ" / "公演" / "募集" のどれかを書くと色が付きます。 */
@@ -100,7 +102,7 @@ const SITE = {
     day: "公演に合わせて変更",
     time: "18:00〜20:00",
     place: "鳥取大学 大学会館",
-    members: "30名",
+    members: "22名",
   },
 
   /* 1年の流れ */
