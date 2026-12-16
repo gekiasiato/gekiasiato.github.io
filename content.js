@@ -85,14 +85,14 @@ const SITE = {
      まだ載せるものがないときは  pastStages: [],  のままでOK（見出しごと隠れます）。
      photo に舞台写真のファイル名を書くと、小さな写真付きで表示されます。
      例： { date: "2026.12", title: "『アンフォゲッタブル』", tag: "冬季公演", photo: "stage-2026winter.jpg" },  */
-  pastStages: [
-     { date: "2026.12", title: "『アンフォゲッタブル』",  tag: "2026年度冬季公演",  photo: "stage-2026winter.jpg" },
-     ],
-   pastStages: [],
+   pastStages: [
+      { date: "2026.12", title: "『アンフォゲッタブル』", tag: "冬季公演", photo: "stage-2026winter.jpg" }, 
+               ],
 
   /* ---------- お知らせ（新しいものを上に） ----------
      category は "お知らせ" / "公演" / "募集" のどれかを書くと色が付きます。 */
   news: [
+    { date: "2026.12.16", category: "お知らせ", text: "2026年度冬季公演、終演しました" },
     { date: "2026.11.23", category: "お知らせ", text: "ホームページを公開しました！" },
     { date: "2026.11.13", category: "公演",     text: "2026年度冬季公演『アンフォゲッタブル』の予約受付を開始しました。" },
     { date: "2026.11.13", category: "募集",     text: "新入団員を随時募集しています。見学・体験はInstagramのDMまたはメールでどうぞ。" },
