@@ -8,7 +8,7 @@
   function pickShow(m) {
     const id = new URLSearchParams(location.search).get("id");
     if (id) return m.shows.find((s) => s.id === id) || null;
-    return m.next || m.afterglow || m.past[0] || null;
+    return m.next || m.afterglow || null;   // 次回公演がなければ「未定」ページ
   }
 
   const rows = (items) => list(items).filter((r) => r && (r.name || r.label)).map((r) =>
@@ -23,19 +23,26 @@
     const s = pickShow(m);
     if (!s) {
       main.innerHTML = `
-      <section class="sec bg-navy page-title"><div class="container"><p class="sec-en">Stage</p><h1>次回公演は準備中です</h1><p>決まりしだい、お知らせとSNSでお伝えします。</p>
-      <div class="actions"><a class="btn btn-light" href="archive.html">過去公演を見る</a><a class="btn btn-line-light" href="index.html">トップへ</a></div></div></section>`;
+      <section class="sec page-head"><div class="container">
+        <p class="sec-en">Stage｜次回公演</p>
+        <h1>次回公演は未定です</h1>
+        <p class="page-sub">決まりしだい、お知らせとSNSでお伝えします。</p>
+        <div class="actions"><a class="btn btn-navy" href="archive.html">過去公演を見る</a><a class="btn btn-line" href="about.html#join">入団案内</a></div>
+      </div></section>`;
       return;
-    }
-    const record = s.state === "afterglow" || s.state === "finished";
+    }    const record = s.state === "afterglow" || s.state === "finished";
     document.title = `${(s.title || "公演").replace(/<[^>]*>/g, "")}｜劇団あしあと`;
     if (record) setCurrentNav("archive");
 
     /* 公演ごとのテーマカラー（data/shows.json の theme） */
     const th = s.theme || {};
-    document.body.style.setProperty("--stage-bg", th.bg || "#15283F");
-    document.body.style.setProperty("--stage-ink", th.text || "#F8F5ED");
-    document.body.style.setProperty("--stage-accent", th.accent || "#CF493B");
+    if (th.bg) document.body.style.setProperty("--stage-bg", th.bg);          // 背景（明るい色）
+    if (th.accent) document.body.style.setProperty("--stage-accent", th.accent);  // ラベル・線の色
+
+    /* 背景が暗い色に設定されたときは、文字を白っぽくして読めるようにする */
+    const hex = String(th.bg || "").replace("#", "");
+    const rgb = hex.length === 6 ? [0, 2, 4].map((i) => parseInt(hex.substr(i, 2), 16)) : null;
+    const dark = rgb ? (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) < 120 : false;
 
     const poster = s.poster
       ? `<a class="sp-poster" href="${img(s.poster)}" ${ext}><img src="${img(s.poster)}" alt="${s.titlePlain || ""}のポスター"></a>`
@@ -43,10 +50,10 @@
     const stateLabel = record ? "終演しました" : (s.reserveOpen ? "予約受付中" : "公演情報");
     const buttons = [];
     if (!record && s.reserveOpen) buttons.push(`<a class="btn btn-red" href="${s.reserveUrl}" ${ext}>チケット予約</a>`);
-    if (s.posterBack) buttons.push(`<a class="btn btn-line-light" href="${img(s.posterBack)}" ${ext}>ポスター裏面</a>`);
+    if (s.posterBack) buttons.push(`<a class="btn btn-line" href="${img(s.posterBack)}" ${ext}>ポスター裏面</a>`);
 
     let html = `
-    <section class="stage-hero">
+    <section class="stage-hero${dark ? " is-dark" : ""}">
       ${s.mainVisual ? `<div class="sh-visual"><img src="${img(s.mainVisual)}" alt=""></div>` : ""}
       <div class="container sh-grid">
         ${poster}

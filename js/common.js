@@ -1,14 +1,13 @@
 /* =====================================================================
    劇団あしあと 共通プログラム（全ページで使います）
    ・データ（data/*.json）の読み込み
-   ・共通のヘッダー／お問い合わせ／フッターの表示（ここ1か所で全ページ分を管理）
+   ・共通のヘッダー／フッターの表示（ここ1か所で全ページ分を管理）
    ・公演の「状態」の判定（公演未定／情報解禁／予約受付中／終演直後）
    ※ ふだんの更新では触らなくて大丈夫です。更新は data フォルダの中の JSON だけ。
    ===================================================================== */
 (function () {
   "use strict";
 
-  const SCRIPT_VERSION = (document.currentScript && new URL(document.currentScript.src).searchParams.get("v")) || "";
   const ext = 'target="_blank" rel="noopener"';
   const $ = (sel, root = document) => root.querySelector(sel);
   const list = (a) => (Array.isArray(a) ? a : []);
@@ -84,11 +83,12 @@
   /* ---------- 小さな部品 ---------- */
   const footSvgDefs = `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
     <g id="foot"><ellipse cx="0" cy="8" rx="9" ry="13"/><circle cx="-7" cy="-11" r="3"/><circle cx="-1" cy="-14" r="3.2"/><circle cx="5" cy="-12" r="2.8"/><circle cx="9" cy="-7" r="2.4"/></g></defs></svg>`;
+  /* あしあと：左から順に歩くように現れる（動きは css の .footsteps use） */
   function footsteps(n = 9) {
     let h = "";
     for (let i = 0; i < n; i++) {
       const up = i % 2 === 1;
-      h += `<use href="#foot" transform="translate(${30 + i * 44} ${up ? 22 : 38}) rotate(${80 + (up ? 2 : -2)})${up ? " scale(-1 1)" : ""}"/>`;
+      h += `<use href="#foot" style="--i:${i}" transform="translate(${30 + i * 44} ${up ? 22 : 38}) rotate(${80 + (up ? 2 : -2)})${up ? " scale(-1 1)" : ""}"/>`;
     }
     return `<svg class="footsteps" viewBox="0 0 ${60 + n * 44} 60" aria-hidden="true" focusable="false">${h}</svg>`;
   }
@@ -97,37 +97,37 @@
     instagram: svgIcon(`<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/>`),
     x: svgIcon(`<path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>`),
     note: svgIcon(`<path d="M6 19V8.8A2.8 2.8 0 0 1 8.8 6h6.4A2.8 2.8 0 0 1 18 8.8V19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>`),
+    youtube: svgIcon(`<rect x="2.5" y="5.5" width="19" height="13" rx="3.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l5-2.8z" fill="currentColor"/>`),
     mail: svgIcon(`<rect x="2.5" y="5" width="19" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>`),
   };
   function contactLinks(site) {
     const c = site.contact || {}, out = [];
     if (c.instagram && c.instagram.url) out.push({ href: c.instagram.url, name: "Instagram", sub: c.instagram.id, out: true, icon: ICONS.instagram });
     if (c.x && c.x.url) out.push({ href: c.x.url, name: "X", sub: c.x.id, out: true, icon: ICONS.x });
+    if (c.youtube && c.youtube.url) out.push({ href: c.youtube.url, name: "YouTube", sub: c.youtube.id, out: true, icon: ICONS.youtube });
     if (c.note && c.note.url) out.push({ href: c.note.url, name: "note", sub: c.note.id, out: true, icon: ICONS.note });
     if (c.email) out.push({ href: `mailto:${c.email}`, name: "Mail", sub: c.email, out: false, icon: ICONS.mail });
     return out;
   }
 
-  /* 公演のポスター1枚ぶん（トップ・過去公演一覧で共通） */
-  function posterTile(s) {
+  /* 過去公演のポスター（トップの「横に流れる」小さな一覧用） */
+  function stripItem(s) {
     const pic = s.poster || s.groupPhoto || (list(s.photos)[0] || "");
     const inner = pic
       ? `<img src="${img(pic)}" alt="${s.titlePlain.replace(/"/g, "&quot;")}のポスター" loading="lazy">`
-      : `<span class="tile-blank" style="--tb:${(s.theme && s.theme.bg) || "#15283F"};--tt:${(s.theme && s.theme.text) || "#F8F5ED"}"><span>${s.title || ""}</span></span>`;
-    return `<a class="tile reveal" href="${s.url}">
-      <span class="tile-poster">${inner}</span>
-      <span class="tile-meta"><span class="tile-date">${s.dateShort}</span><span class="tile-title">${s.title || ""}</span></span>
+      : `<span class="strip-blank">${s.title || ""}</span>`;
+    return `<a class="strip-item" href="${s.url}">
+      <span class="strip-poster">${inner}</span>
+      <span class="strip-date">${s.dateShort}</span><span class="strip-title">${s.title || ""}</span>
     </a>`;
   }
 
   /* ---------- 共通ヘッダー ---------- */
   const NAV = [
     ["home", "index.html", "TOP", "ホーム"],
-    ["about", "about.html", "ABOUT", "劇団紹介"],
+    ["about", "about.html", "ABOUT US", "劇団紹介・入団案内"],
     ["stage", "stage.html", "STAGE", "次回公演"],
     ["archive", "archive.html", "ARCHIVE", "過去公演"],
-    ["join", "join.html", "JOIN", "入団案内"],
-    ["contact", "#contact", "CONTACT", "お問い合わせ"],
   ];
   function renderHeader() {
     const page = document.body.dataset.page || "";
@@ -169,35 +169,24 @@
     document.body.classList.add("has-reserve-bar");
   }
 
-  /* ---------- 共通のお問い合わせ・フッター ---------- */
-  function renderContact(site) {
+  /* ---------- 共通のフッター（紺色の帯。SNS・YouTube・メール） ---------- */
+  function renderFooter(site) {
     const links = contactLinks(site);
-    $("#app-contact").outerHTML = `
-    <section class="sec bg-ivory" id="contact">
-      <div class="container">
-        <header class="sec-head"><p class="sec-en">Contact</p><h2>お問い合わせ</h2></header>
-        <div class="contact-wrap">
-          <p class="contact-lead">公演・見学・入団などのお問い合わせは、<br>SNSのDMまたはメールでお気軽にどうぞ。</p>
-          <ul class="contact-list">${links.map((l) => `
-            <li><a href="${l.href}" ${l.out ? ext : ""}>
-              <span class="ct-name">${l.icon}${l.name}</span><span class="ct-id">${l.sub}</span><span class="ct-arrow" aria-hidden="true">${l.out ? "↗" : "→"}</span>
-            </a></li>`).join("")}</ul>
-        </div>
-      </div>
-    </section>`;
     $("#app-footer").outerHTML = `
     <footer class="site-footer">
       <div class="footer-inner">
         <div class="footer-brand"><img src="images/logo.webp" alt="" width="56" height="56"><p><small>鳥取大学演劇サークル</small>劇団あしあと</p></div>
-        <a href="#top" class="to-top">Page Top ↑</a>
+        <a href="#" class="to-top" id="to-top">Page Top ↑</a>
         <nav class="footer-nav" aria-label="フッターメニュー">
           ${NAV.map(([, href, , ja]) => `<a href="${href}">${ja}</a>`).join("")}
         </nav>
-        <ul class="footer-sns" aria-label="SNS">${links.map((l) => `<li><a href="${l.href}" ${l.out ? ext : ""}>${l.icon}<span>${l.name}</span></a></li>`).join("")}</ul>
+        <ul class="footer-sns" aria-label="SNS・連絡先">${links.map((l) => `<li><a href="${l.href}" ${l.out ? ext : ""}>${l.icon}<span>${l.name}</span></a></li>`).join("")}</ul>
         ${footsteps(14)}
         <p class="footer-copy">&copy; ${new Date().getFullYear()} Gekidan Ashiato — Tottori University Theater Club</p>
       </div>
     </footer>`;
+    /* ページの一番上へ戻る（固定ヘッダーの id に頼らず、スクロールで確実に戻す） */
+    $("#to-top").addEventListener("click", (e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); });
   }
 
   /* ---------- 確認モード・エラー表示・ふわっと表示 ---------- */
@@ -231,12 +220,12 @@
       previewMode(m.site);
       renderTicket(m);
       renderPage(m);
-      renderContact(m.site);
+      renderFooter(m.site);
       reveal();
       const warn = m.shows.filter((s) => s.unknownStatus);
       if (warn.length) console.warn("shows.json の status が分からない公演があります（過去公演として扱います）:", warn.map((s) => s.id));
     }).catch(showError);
   }
 
-  window.Ashiato = { boot, ext, img, list, $, footsteps, posterTile, fiscalYear, dateDots, setCurrentNav, contactLinks, SCRIPT_VERSION };
+  window.Ashiato = { boot, ext, img, list, $, footsteps, stripItem, fiscalYear, dateDots, setCurrentNav, contactLinks };
 })();
