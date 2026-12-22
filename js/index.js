@@ -53,35 +53,44 @@
     </aside>`;
   }
 
+  /* 左にロゴ・劇団名、右に集合写真（切り取らず全体）、その下に次回公演。あしあとは写真のまわりと下を歩く */
   function hero(m) {
     const photo = heroPhotoFile(m);
     return `
-    ${photo ? `<div class="hero-photo"><img src="${img(photo)}" alt="劇団あしあとの集合写真"></div>` : ""}
     <section class="hero">
-      <div class="container hero-inner">
-        <div class="hero-brand">
-          <img class="hero-logo" src="images/logo.webp" alt="" width="420" height="420">
-          <div>
-            <p class="hero-kicker">Tottori University Theater Club</p>
-            <h1><span class="h1-small">鳥取大学演劇サークル</span><span class="h1-main">劇団あしあと</span></h1>
-            <p class="hero-lead">${m.site.catchCopy || ""}</p>
+      <div class="container">
+        <div class="hero-top${photo ? "" : " no-photo"}">
+          <div class="hero-brand">
+            <img class="hero-logo" src="images/logo.webp" alt="" width="420" height="420">
+            <div>
+              <p class="hero-kicker">Tottori University Theater Club</p>
+              <h1><span class="h1-small">鳥取大学演劇サークル</span><span class="h1-main">劇団あしあと</span></h1>
+              <p class="hero-lead">${m.site.catchCopy || ""}</p>
+            </div>
           </div>
+          ${photo ? `<div class="hero-photo">${footsteps(9, "photo-steps top")}<img src="${img(photo)}" alt="劇団あしあとの集合写真">${footsteps(9, "photo-steps bottom")}</div>` : ""}
         </div>
         ${noticePanel(m)}
+        ${footsteps(16, "hero-steps")}
       </div>
-      ${footsteps(16)}
     </section>`;
   }
 
-  /* お知らせ：幅をおさえた枠。件数が増えたら、この枠の中だけスクロールできる */
+  /* お知らせ：枠なしの「■ 日付 本文」の一覧。増えたら、この中だけスクロールできる */
   function newsSection(m) {
     if (!m.news.length) return "";
-    const li = (n) => `<li><time>${n.date || ""}</time><span class="chip">${n.category || "お知らせ"}</span><p>${n.link ? `<a href="${n.link}" ${ext}>${n.text}</a>` : n.text}</p></li>`;
+    const li = (n, i) => {
+      const title = n.title || n.text || "";
+      const href = n.title ? `news.html#n${i}` : (n.link || "");
+      const inner = href ? `<a href="${href}"${n.title ? "" : ` ${ext}`}>${title}</a>` : title;
+      return `<li><span class="sq" aria-hidden="true"></span><time>${n.date || ""}</time><p>${inner}</p></li>`;
+    };
     return `
     <section class="sec" id="news">
       <div class="container">
         <header class="sec-head reveal"><p class="sec-en">News</p><h2>お知らせ</h2></header>
         <div class="news-box reveal" tabindex="0" role="region" aria-label="お知らせの一覧（スクロールできます）"><ul class="news-list">${m.news.map(li).join("")}</ul></div>
+        <p class="more-link"><a href="news.html">お知らせの詳細を見る →</a></p>
       </div>
     </section>`;
   }
@@ -89,7 +98,7 @@
   /* ABOUT US（劇団紹介と入団案内をまとめた簡易版） */
   function aboutSection(m) {
     const { site } = m, a = site.about || {}, act = site.activity || {}, j = site.join || {};
-    const facts = [["活動日", act.day], ["時間", act.time], ["場所", act.place], ["団員数", act.members], ["部費", j.fee]].filter(([, v]) => v);
+    const facts = [["活動日", act.day], ["時間", act.time], ["場所", act.place], ["団員数", act.members], ["部費", String(j.fee || "").split("（")[0]]].filter(([, v]) => v);
     return `
     <section class="sec" id="about">
       <div class="container about-grid">

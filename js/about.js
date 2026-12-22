@@ -14,7 +14,7 @@
   function render(m) {
     const { site } = m, a = site.about || {}, act = site.activity || {}, j = site.join || {};
     const main = document.getElementById("main");
-    const facts = [["活動日", act.day], ["時間", act.time], ["場所", act.place], ["団員数", act.members], ["部費", j.fee]].filter(([, v]) => v);
+    const facts = [["活動日", act.day], ["時間", act.time], ["場所", act.place], ["団員数", act.members], ["部費", String(j.fee || "").split("（")[0]]].filter(([, v]) => v);
     const fr = a.frequency || {};
 
     let buttons = "";
@@ -26,19 +26,18 @@
     <section class="sec page-head">
       <div class="container">
         <p class="sec-en">About Us｜劇団紹介・入団案内</p>
-        <h1>劇団あしあと、とは</h1>
+        <h1>劇団あしあと<span class="h1-sub">　とは</span></h1>
         <p class="lead">${a.lead || ""}</p>
-        <div class="columns-2 reveal">${list(a.body).map((p) => `<p>${p}</p>`).join("")}</div>
-        <div class="actions"><a class="btn btn-navy" href="#join">入団案内へ</a></div>
+        <div class="intro reveal">${list(a.body).map((p) => `<p>${p}</p>`).join("")}</div>
       </div>
     </section>`;
-
-    html += sec("Points", "あしあとのいいところ",
-      list(a.points).length ? `<ol class="points">${list(a.points).map((p, i) => `<li class="reveal"><span class="dot" style="background:${DOTS[i % DOTS.length]}"></span><div><h3>${p.title}</h3><p>${p.text}</p></div></li>`).join("")}</ol>` : "");
 
     html += sec("Activity", "活動について",
       (facts.length ? `<dl class="facts facts-row reveal">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>` : "") +
       ((fr.normal || fr.beforeShow) ? `<div class="freq reveal">${fr.normal ? `<div><h3>ふだんの活動</h3><p>${fr.normal}</p></div>` : ""}${fr.beforeShow ? `<div><h3>公演前の活動</h3><p>${fr.beforeShow}</p></div>` : ""}</div>` : ""));
+
+    html += sec("Features", "あしあとの特徴",
+      list(a.points).length ? `<ol class="points">${list(a.points).map((p, i) => `<li class="reveal"><span class="dot" style="background:${DOTS[i % DOTS.length]}"></span><div><h3>${p.title}</h3><p>${p.text}</p></div></li>`).join("")}</ol>` : "");
 
     html += sec("Schedule", "1年の流れ", list(site.schedule).length ? timeline(site.schedule) : "");
 

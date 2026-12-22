@@ -4,8 +4,8 @@
    ・方針：グラデーションは使わず、明るい水色の単色を基調にする（レトロな演劇ポスター／雑誌風）。
    ===================================================================== */
 :root {
-  --sky: #D5EDF7;        /* ページ全体の背景（明るい水色）… 基本はこの1色で統一 */
-  --paper: #F4FAFD;      /* ヘッダー・枠の中（ごく薄い水色） */
+  --sky: #E6F5FB;        /* ページ全体の背景（明るい水色）… 基本はこの1色で統一 */
+  --paper: #F8FDFF;      /* ヘッダー・枠の中（ごく薄い水色） */
   --navy: #15283F;       /* フッター（紺色の帯） */
   --red: #CF493B;        /* 予約ボタン（朱赤）… 重要なところにだけ使う */
   --head: #192D40;       /* 見出し（墨紺） */
@@ -16,7 +16,7 @@
   --line-light: rgba(248, 245, 237, .32);
 
   /* 公演ページの色（data/shows.json の theme で公演ごとに変わる） */
-  --stage-bg: #D5EDF7;
+  --stage-bg: #E6F5FB;
   --stage-accent: #192D40;
 
   --serif: "Shippori Mincho B1", "Yu Mincho", "Hiragino Mincho ProN", serif;
@@ -95,7 +95,7 @@ ul, ol, dl { margin: 0; padding: 0; }
 .brand img { width: 40px; height: 40px; mix-blend-mode: multiply; }
 .brand-text { font-family: var(--serif); font-weight: 800; font-size: 18px; line-height: 1.15; display: flex; flex-direction: column; letter-spacing: .06em; color: var(--head); }
 .brand-text small { font-family: var(--sans); font-size: 10.5px; font-weight: 500; color: var(--sub); letter-spacing: .08em; }
-.site-nav { display: flex; gap: clamp(16px, 2.4vw, 34px); align-items: center; }
+.site-nav { display: flex; gap: clamp(12px, 1.9vw, 28px); align-items: center; }
 .site-nav a { display: flex; flex-direction: column; align-items: center; line-height: 1.25; text-decoration: none; padding: 6px 0 8px; position: relative; color: var(--head); }
 .site-nav .en { font-family: var(--latin); font-weight: 700; font-size: 12.5px; letter-spacing: .14em; }
 .site-nav .ja { font-size: 10px; font-weight: 500; color: var(--sub); letter-spacing: .06em; margin-top: 2px; }
@@ -117,46 +117,59 @@ ul, ol, dl { margin: 0; padding: 0; }
 /* スマホ下部の固定予約ボタン（予約受付中のみ） */
 .reserve-bar { display: none; }
 
-/* ---------- トップ：集合写真（ファーストビュー） ---------- */
-.hero-photo { border-bottom: 2px solid var(--head); background: var(--paper); }
-.hero-photo img { width: 100%; height: clamp(230px, 46vh, 480px); object-fit: cover; object-position: center 30%; }
-
-/* ---------- トップ：ロゴ・劇団名と次回公演 ---------- */
-.hero { padding: clamp(28px, 4vw, 52px) 0 10px; color: var(--head); }
-.hero-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 520px); gap: clamp(24px, 4vw, 52px); align-items: center; }
-.hero-brand { display: grid; grid-template-columns: auto 1fr; gap: clamp(16px, 3vw, 34px); align-items: center; }
-.hero-logo { width: clamp(120px, 17vw, 220px); height: auto; mix-blend-mode: multiply; }
+/* ---------- トップ：ロゴ（左）・集合写真（右）、その下に次回公演 ---------- */
+.hero { padding: clamp(26px, 4vw, 52px) 0 6px; color: var(--head); }
+.hero-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 560px); gap: clamp(24px, 4vw, 56px); align-items: center; }
+.hero-top.no-photo { grid-template-columns: 1fr; }
+.hero-brand { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+.hero-logo { width: clamp(150px, 21vw, 280px); height: auto; mix-blend-mode: multiply; }
 .hero-kicker { font-family: var(--latin); font-size: 11.5px; font-weight: 700; letter-spacing: .28em; text-transform: uppercase; margin-bottom: 10px; }
 .hero h1 { display: flex; flex-direction: column; font-family: var(--serif); }
 .h1-small { font-size: clamp(14px, 1.5vw, 18px); font-weight: 600; letter-spacing: .2em; margin-bottom: 4px; }
 .h1-main { white-space: nowrap; font-size: clamp(34px, 4.2vw, 54px); font-weight: 800; letter-spacing: .06em; line-height: 1.1; }
 .hero-lead { font-family: var(--serif); font-weight: 600; font-size: clamp(14px, 1.3vw, 17px); letter-spacing: .06em; margin-top: 14px; }
 
-.hero-notice { background: var(--paper) var(--noise); border: 2px solid var(--head); padding: clamp(18px, 2.4vw, 28px); outline: 1px dashed var(--line); outline-offset: -9px; }
-.hero-notice.has-poster { display: grid; grid-template-columns: minmax(110px, 160px) 1fr; gap: clamp(14px, 2.4vw, 26px); align-items: start; }
+/* 集合写真：切り取らずに全体を見せる。まわりをあしあとが歩く */
+.hero-photo { position: relative; padding: 4px 0; }
+.hero-photo img { width: 100%; height: auto; border: 2px solid var(--head); }
+.photo-steps { width: 62%; margin: 0 0 6px auto; }
+.photo-steps.bottom { margin: 6px auto 0 0; transform: scaleX(-1); }
+.photo-steps use { animation-delay: calc(var(--i) * .4s + 1.2s); }
+.hero-steps { margin-top: clamp(30px, 5vw, 56px); }
+
+.hero-notice { margin-top: clamp(24px, 3.5vw, 40px); background: var(--paper) var(--noise); border: 2px solid var(--head); padding: clamp(18px, 2.4vw, 28px); outline: 1px dashed var(--line); outline-offset: -9px; }
+.hero-notice.has-poster { display: grid; grid-template-columns: minmax(110px, 170px) 1fr; gap: clamp(16px, 3vw, 36px); align-items: start; }
 .np-poster { display: block; }
 .np-poster img { width: 100%; aspect-ratio: 5 / 7; object-fit: cover; border: 1px solid var(--line); }
 .np-poster.is-blank { display: grid; place-items: center; aspect-ratio: 5 / 7; padding: 8px; text-align: center; border: 1px solid var(--head); font-family: var(--serif); font-weight: 800; font-size: 14px; }
 .np-label { font-family: var(--latin); font-weight: 800; font-size: 12px; letter-spacing: .26em; text-transform: uppercase; color: var(--red); }
 .np-type { font-size: 13px; font-weight: 700; color: var(--sub); margin-top: 4px; }
-.np-title { font-family: var(--serif); font-size: clamp(22px, 2.5vw, 30px); letter-spacing: .05em; margin: 2px 0 10px; word-break: keep-all; overflow-wrap: anywhere; }
+.np-title { font-family: var(--serif); font-size: clamp(22px, 2.6vw, 32px); letter-spacing: .05em; margin: 2px 0 10px; word-break: keep-all; overflow-wrap: anywhere; }
 .np-title-sm { font-size: clamp(20px, 2.3vw, 26px); }
 .np-text { margin-top: 4px; }
-.np-info { border-top: 1px solid var(--line); }
+.np-info { border-top: 1px solid var(--line); max-width: 640px; }
 .np-info div { display: grid; grid-template-columns: 50px 1fr; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); }
 .np-info dt { font-weight: 700; font-size: 13px; color: var(--sub); }
 .np-info dd { margin: 0; font-weight: 500; }
 .np-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-.np-actions .btn { flex: 1 1 auto; padding: 10px 14px; letter-spacing: .04em; }
+.np-actions .btn { padding: 10px 20px; letter-spacing: .04em; }
 
-/* ---------- お知らせ（幅をおさえ、増えたらこの中だけスクロール） ---------- */
-.news-box { max-height: 208px; overflow-y: auto; border: 2px solid var(--head); background: var(--paper) var(--noise); padding: 0 18px; overscroll-behavior: contain; }
+/* ---------- お知らせ：枠なし・「■ 日付 本文」の一覧（増えたら、この中だけスクロール） ---------- */
+.news-box { max-height: 220px; overflow-y: auto; padding-right: 8px; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--head) transparent; }
 .news-list { list-style: none; }
-.news-list li { display: grid; grid-template-columns: 106px auto 1fr; gap: 12px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--line); line-height: 1.7; }
-.news-list li:last-child { border-bottom: 0; }
-.news-list time { font-family: var(--latin); font-weight: 500; font-size: 13.5px; letter-spacing: .06em; color: var(--sub); }
+.news-list li { display: grid; grid-template-columns: 14px 112px 1fr; gap: 10px; align-items: baseline; padding: 8px 0; line-height: 1.7; }
+.news-list .sq { width: 9px; height: 9px; background: var(--head); align-self: center; }
+.news-list time { font-family: var(--latin); font-weight: 700; font-size: 14.5px; letter-spacing: .05em; color: var(--head); }
 .news-list a { text-underline-offset: 4px; }
-.news-list .chip { font-size: 11.5px; padding: 0 9px; }
+.news-list a:hover { text-decoration: underline; }
+
+/* ---------- お知らせのページ ---------- */
+.news-article { padding: 22px 0; border-top: 2px solid var(--head); }
+.news-article:last-child { border-bottom: 1px solid var(--line); }
+.news-article time { font-family: var(--latin); font-weight: 700; font-size: 14px; letter-spacing: .06em; }
+.news-article h2 { font-family: var(--serif); font-size: clamp(19px, 2.4vw, 24px); letter-spacing: .05em; margin: 4px 0 10px; }
+.news-article p { max-width: 46em; }
+.news-article .chip { margin-right: 10px; vertical-align: 1px; }
 
 /* ---------- 劇団紹介（トップの簡易版） ---------- */
 .about-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(28px, 6vw, 80px); align-items: start; }
@@ -164,21 +177,23 @@ ul, ol, dl { margin: 0; padding: 0; }
 .facts div { display: grid; grid-template-columns: 84px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .facts dt { font-weight: 700; font-size: 13px; letter-spacing: .1em; color: var(--sub); }
 .facts dd { margin: 0; font-family: var(--serif); font-weight: 800; font-size: 18px; line-height: 1.5; color: var(--head); }
-.facts-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); border-top: 2px solid var(--head); border-bottom: 1px solid var(--line); }
+.facts-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
 .facts-row div { display: block; padding: 16px 18px 16px 0; border: 0; }
-.facts-row div + div { padding-left: 18px; border-left: 1px solid var(--line); }
+.facts-row div + div { padding-left: 18px; }
+.facts-row { border-top: 0; }
+.facts-row div { border-bottom: 0; }
 .facts-row dd { margin-top: 4px; }
 
 /* ---------- 過去公演：トップの「横に流れる」小さなポスター ---------- */
 .strip { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .strip::-webkit-scrollbar { display: none; }
 .strip-track { display: flex; gap: 14px; width: max-content; padding: 2px 0 4px; }
-.strip-item { display: block; width: 128px; text-decoration: none; color: var(--head); flex: none; }
+.strip-item { display: block; width: 172px; text-decoration: none; color: var(--head); flex: none; }
 .strip-poster { display: block; aspect-ratio: 5 / 7; overflow: hidden; background: #c3dbe6; border: 1px solid var(--line); }
 .strip-poster img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
 .strip-item:hover .strip-poster img { transform: scale(1.05); }
 .strip-blank { display: grid; place-items: center; width: 100%; height: 100%; padding: 8px; text-align: center; background: var(--paper); font-family: var(--serif); font-weight: 800; font-size: 14px; }
-.strip-title { display: block; margin-top: 6px; font-family: var(--serif); font-weight: 800; font-size: 13px; line-height: 1.45; letter-spacing: .03em; }
+.strip-title { display: block; margin-top: 6px; font-family: var(--serif); font-weight: 800; font-size: 14px; line-height: 1.45; letter-spacing: .03em; }
 .strip-date { display: block; font-family: var(--latin); font-size: 11.5px; color: var(--sub); letter-spacing: .06em; }
 
 /* ---------- 過去公演一覧：公演名を選んで、各公演のページへ ---------- */
@@ -215,8 +230,8 @@ ul, ol, dl { margin: 0; padding: 0; }
 .page-head h1 { font-family: var(--serif); font-size: clamp(30px, 5vw, 52px); letter-spacing: .06em; margin: 4px 0 14px; }
 .page-head .sec-en { border-top: 3px solid var(--head); padding-top: 14px; }
 .page-sub { max-width: 40em; }
-.columns-2 { columns: 2 320px; column-gap: 40px; }
-.columns-2 p { break-inside: avoid-column; margin-bottom: 1em; }
+.page-head h1 .h1-sub { font-size: .62em; letter-spacing: .1em; }
+.intro p { max-width: 46em; margin-bottom: 1em; }
 
 /* ABOUT US */
 .points { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 clamp(24px, 5vw, 64px); border-top: 2px solid var(--head); }
@@ -306,6 +321,15 @@ ul, ol, dl { margin: 0; padding: 0; }
 .pn small { font-weight: 700; color: var(--sub); }
 .pn span { font-family: var(--serif); font-weight: 800; font-size: 17px; color: var(--head); }
 .pn-next { text-align: right; }
+.record-head { background: var(--stage-bg) var(--noise); text-align: center; padding: clamp(36px, 5vw, 64px) 0; border-bottom: 2px solid var(--head); }
+.record-head .sh-title { margin: 6px 0 8px; }
+.record-head .sh-credit { font-size: 15px; }
+.centered { text-align: center; }
+.centered .sec-head { text-align: left; }
+.flyer-center { display: block; width: min(560px, 100%); margin: 0 auto; }
+.flyer-center img { width: 100%; border: 1px solid var(--line); }
+.flyer-links { text-align: center; margin-top: 12px; }
+.flyer-links a { font-weight: 700; text-underline-offset: 4px; }
 .page-title { padding: clamp(48px, 7vw, 96px) 0; }
 .page-title h1 { font-size: clamp(28px, 4vw, 44px); margin: 6px 0 10px; }
 
@@ -315,6 +339,8 @@ ul, ol, dl { margin: 0; padding: 0; }
 .stage-hero.is-dark .info-list, .stage-hero.is-dark .info-list div { border-color: rgba(248, 245, 237, .35); }
 .stage-hero.is-dark .btn-line { border-color: #F8F5ED; color: #F8F5ED; }
 .stage-hero.is-dark .btn-line:hover { background: #F8F5ED; color: var(--head); }
+/* 過去公演のページ：背景を暗い色にしたとき */
+.record-head.is-dark, .record-head.is-dark h1, .record-head.is-dark .sh-credit, .record-head.is-dark .sh-type { color: #F8F5ED; }
 /* ---------- アニメーション（控えめ） ---------- */
 .reveal { opacity: 0; transform: translateY(10px); transition: opacity .5s ease, transform .5s ease; }
 .reveal.in { opacity: 1; transform: none; }
@@ -344,7 +370,7 @@ ul, ol, dl { margin: 0; padding: 0; }
   .reserve-bar span { max-width: 14em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   body.has-reserve-bar { padding-bottom: 54px; }
 
-  .hero-inner, .sh-grid, .about-grid { grid-template-columns: 1fr; }
+  .hero-top, .sh-grid, .about-grid { grid-template-columns: 1fr; }
   .sp-poster { max-width: 360px; }
   .timeline { grid-template-columns: repeat(2, 1fr); row-gap: 28px; }
   .points { grid-template-columns: 1fr; }
@@ -354,21 +380,23 @@ ul, ol, dl { margin: 0; padding: 0; }
 @media (max-width: 640px) {
   body { font-size: 15px; }
   .sp { display: inline; }
-  .hero { padding-top: 22px; }
-  .hero-photo img { height: clamp(190px, 34vh, 300px); }
-  .hero-brand { grid-template-columns: 92px 1fr; gap: 14px; }
-  .hero-logo { width: 92px; }
+  .hero { padding-top: 20px; }
+  .hero-brand { flex-direction: row; align-items: center; gap: 14px; }
+  .hero-logo { width: 96px; }
   .hero-kicker { font-size: 9.5px; letter-spacing: .16em; margin-bottom: 6px; }
   .h1-main { font-size: 36px; }
   .hero-lead { margin-top: 8px; font-size: 14px; letter-spacing: .04em; }
+  .photo-steps { width: 80%; }
   .hero-notice.has-poster { grid-template-columns: 96px 1fr; }
   .np-actions .btn { flex-basis: 100%; }
-  .news-list li { grid-template-columns: auto 1fr; gap: 2px 12px; }
-  .news-list p { grid-column: 1 / -1; }
+  .news-list li { grid-template-columns: 14px 1fr; gap: 0 10px; padding: 9px 0; }
+  .news-list .sq { grid-row: 1 / span 2; align-self: start; margin-top: 8px; }
+  .news-list time { grid-column: 2; }
+  .news-list p { grid-column: 2; }
   .info-list div { grid-template-columns: 1fr; gap: 2px; }
-  .facts-row div + div { padding-left: 0; border-left: 0; }
+  .facts-row div + div { padding-left: 0; }
   .facts-row { grid-template-columns: 1fr 1fr; }
-  .facts-row div { padding: 14px 10px 14px 0; border-bottom: 1px solid var(--line); }
+  .facts-row div { padding: 12px 10px 12px 0; }
   .facts div { grid-template-columns: 72px 1fr; }
   .history li { grid-template-columns: 1fr; gap: 2px; }
   .interview { grid-template-columns: 1fr; }
@@ -378,7 +406,7 @@ ul, ol, dl { margin: 0; padding: 0; }
   .pn-next { text-align: left; }
   .plain-list div { grid-template-columns: 90px 1fr; }
   .footer-brand p { font-size: 18px; }
-  .strip-item { width: 112px; }
+  .strip-item { width: 142px; }
 }
 @media (max-width: 380px) {
   .h1-main { font-size: 32px; }
