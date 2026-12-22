@@ -44,6 +44,8 @@ body {
   overflow-x: hidden;
 }
 img { max-width: 100%; height: auto; display: block; }
+/* hidden 属性の要素は、他の display 指定があっても必ず隠す（次回公演が「準備中」のとき、中身のない青い帯が出ないように） */
+[hidden] { display: none !important; }
 a { color: inherit; }
 h1, h2, h3, h4 { line-height: 1.4; margin: 0; font-weight: 800; }
 p { margin: 0; }
