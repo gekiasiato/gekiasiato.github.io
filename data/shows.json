@@ -39,7 +39,7 @@
     "posterBack": "flyer-2026winter-back.webp",
     "mainVisual": "",
     "groupPhoto": "stage-2026winter.jpg",
-    "photos": [],
+    "photos": ["stage-2026winter-1.webp", "stage-2026winter-2.webp", "stage-2026winter-3.webp", "stage-2026winter-4.png", "stage-2026winter-5.webp", "stage-2026winter-6.webp", "stage-2026winter-7.webp"],
     "finishComment": "",
     "noteLinks": [],
     "theme": {
