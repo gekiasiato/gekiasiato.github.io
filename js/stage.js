@@ -41,13 +41,48 @@
     </div></nav>`;
   }
 
-  /* 過去公演（終演後）：タイトル → あらすじ → フライヤー（中央）→ ギャラリー → スケジュール → 会場 */
+  /* ギャラリーを自動でゆっくり流す（手でスクロール・ドラッグもできる／触っている間は止まる） */
+  function autoStrip() {
+    const el = document.querySelector(".rec-strip");
+    if (!el || el.children.length < 2) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    Array.from(el.children).forEach((c) => { const k = c.cloneNode(true); k.setAttribute("aria-hidden", "true"); el.appendChild(k); });
+    let paused = false, timer = null, pos = 0, down = false, sx = 0, sl = 0;
+    const half = () => el.scrollWidth / 2;
+    const hold = () => { paused = true; clearTimeout(timer); };
+    const free = (ms) => { clearTimeout(timer); timer = setTimeout(() => { pos = el.scrollLeft; paused = false; }, ms); };
+    el.addEventListener("mouseenter", hold); el.addEventListener("mouseleave", () => free(600));
+    el.addEventListener("touchstart", hold, { passive: true }); el.addEventListener("touchend", () => free(2500));
+    el.addEventListener("wheel", () => { hold(); free(2500); }, { passive: true });
+    el.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") { down = true; sx = e.clientX; sl = el.scrollLeft; hold(); } });
+    window.addEventListener("pointerup", () => { if (down) { down = false; free(1500); } });
+    el.addEventListener("pointermove", (e) => { if (down) { el.scrollLeft = sl - (e.clientX - sx); } });
+    el.addEventListener("dragstart", (e) => e.preventDefault());
+    el.addEventListener("scroll", () => { const h = half(); if (el.scrollLeft >= h) el.scrollLeft -= h; else if (el.scrollLeft <= 0 && paused) el.scrollLeft += h; });
+    (function step() {
+      if (!paused) { pos += 0.6; if (pos >= half()) pos -= half(); el.scrollLeft = pos; }
+      requestAnimationFrame(step);
+    })();
+  }
+  /* 過去公演（終演後）：劇集団Kurehaの公演ページに近い、点線で区切った中央そろえの縦並び
+     タイトル → あらすじ → フライヤー（中央）→ ギャラリー → スケジュール → 会場・アクセス */
   function renderRecord(m, s, dark) {
-    const flyer = s.poster
-      ? `<section class="sec"><div class="container"><a class="flyer-center reveal" href="${img(s.poster)}" ${ext}><img src="${img(s.poster)}" alt="${s.titlePlain}のフライヤー"></a>${s.posterBack ? `<p class="flyer-links"><a href="${img(s.posterBack)}" ${ext}>フライヤー裏面を見る</a></p>` : ""}</div></section>` : "";
-    const gallery = section("Gallery", "ギャラリー",
-      (s.groupPhoto ? `<figure class="wide-photo reveal"><img src="${img(s.groupPhoto)}" alt="${s.titlePlain}の集合写真" loading="lazy"><figcaption>集合写真</figcaption></figure>` : "") +
-      (list(s.photos).length ? `<div class="gallery">${list(s.photos).map((p) => `<a href="${img(p)}" ${ext}><img src="${img(p)}" alt="${s.titlePlain}の舞台写真" loading="lazy"></a>`).join("")}</div>` : ""));
+    const block = (label, body) => body ? `<div class="rec-block reveal"><p class="rec-label">${label}</p>${body}</div>` : "";
+    const photos = [s.groupPhoto].concat(list(s.photos)).filter(Boolean);
+    const gallery = block("GALLERY", photos.length
+      ? `<div class="rec-strip">${photos.map((p, i) => `<div><img src="${img(p)}" alt="${s.titlePlain}の${i === 0 && s.groupPhoto ? "集合写真" : "舞台写真"}" loading="lazy" draggable="false"></div>`).join("")}</div>${photos.length > 1 ? `<p class="rec-note">左右にスクロールできます。</p>` : ""}` : "");
+    const flyer = block("FLYER", s.poster
+      ? `<a class="rec-flyer" href="${img(s.poster)}" ${ext}><img src="${img(s.poster)}" alt="${s.titlePlain}のフライヤー"></a>${s.posterBack ? `<p class="rec-note"><a href="${img(s.posterBack)}" ${ext}>フライヤー裏面を見る</a></p>` : ""}` : "");
+    const story = block("STORY", (s.quote ? `<p class="rec-quote">「${s.quote}」</p>` : "") + (s.synopsis ? `<p class="rec-text">${s.synopsis}</p>` : ""));
+    const lines = (arr) => list(arr).filter((r) => r && (r.name || r.label || r.role)).map((r) => `<p>${r.role || r.label ? `<b>${r.role || r.label}</b>　` : ""}${r.name || r.time || ""}</p>`).join("");
+    const sched = block("DATE", lines(s.schedule));
+    const place = block("PLACE", s.place ? `<p>${s.place}</p>${s.access ? `<p class="rec-sub">${s.access}</p>` : ""}${s.mapUrl ? `<p class="rec-note"><a href="${s.mapUrl}" ${ext}>Google マップで見る ↗</a></p>` : ""}` : "");
+    const cast = block("CAST", lines(s.cast));
+    const staff = block("STAFF", lines(s.staff));
+    const report = block("REPORT", s.finishComment ? `<p class="rec-text">${s.finishComment}</p>` : "");
+    const dc = s.directorComment || {};
+    const cmt = block("MESSAGE", dc.text ? `<p class="rec-text">${dc.text}</p>${dc.name ? `<p class="rec-note">── ${dc.name}</p>` : ""}` : "");
+    setTimeout(autoStrip, 0);
     return `
     <section class="record-head${dark ? " is-dark" : ""}">
       <div class="container">
@@ -56,12 +91,9 @@
         ${s.credit ? `<p class="sh-credit">${s.credit}</p>` : ""}
       </div>
     </section>
-    ${story(s)}${flyer}${gallery}
-    ${section("Report", "終演のごあいさつ", s.finishComment ? `<p class="prose">${s.finishComment}</p>` : "")}
-    ${schedule(s)}${venue(s)}${castStaff(s)}${comment(s)}
+    <div class="container rec">${story}${flyer}${gallery}${report}${sched}${place}${cast}${staff}${cmt}</div>
     ${prevNext(m, s)}`;
   }
-
   /* 次回公演（公演前）：ポスター・日時・予約 */
   function renderUpcoming(s, dark) {
     const poster = s.poster
