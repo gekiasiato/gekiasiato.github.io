@@ -60,6 +60,7 @@
   }
 
   /* 次回公演 */
+  const past = list(S.pastStages);
   const ns = S.nextStage || {};
   if (ns.show) {
     const btn = ns.reserveUrl
@@ -116,21 +117,44 @@
     $("next-stage").innerHTML = `
       <div class="stage-empty reveal">
         <p>次回公演の情報は準備中です。<br>決まり次第、お知らせやSNSでお伝えします。</p>
+        ${past.length ? `<p class="past-empty-note"><a href="#past">過去の公演を見る ↓</a></p>` : ""}
       </div>`;
+    /* 次回公演がないとき、トップのボタンは「過去公演」へ */
+    const bn = document.querySelector(".btn-next");
+    if (bn) {
+      if (past.length) { bn.textContent = "過去公演"; bn.setAttribute("href", "#past"); }
+      else { bn.textContent = "公演情報"; }
+    }
   }
 
-  /* 過去の公演（なければ見出しごと隠す） */
-  const past = list(S.pastStages);
+  /* 過去の公演（なければ「過去の公演」の欄ごと隠す） */
   if (past.length) {
-    const anyPhoto = past.some((p) => p.photo);  // 1枚でもあれば全行に写真枠を付けて列をそろえる
-    $("past-list").innerHTML = past.map((p) => `
-      <li class="reveal ${anyPhoto ? "has-photo" : ""}">
-        ${p.photo ? `<img class="past-photo" src="images/${p.photo}" alt="${p.title || ""}の舞台写真" loading="lazy">` : (anyPhoto ? `<span class="past-photo past-photo-empty"></span>` : "")}
-        <span class="past-date">${p.date || ""}</span><span class="past-name">${p.title || ""}</span><span class="past-tag">${p.tag || ""}</span>
-      </li>`).join("");
+    $("past-list").innerHTML = past.map((p, i) => {
+      const title = p.title || "";
+      const visual = p.photo
+        ? `<figure class="past-visual"><a href="images/${p.photo}" ${ext}><img src="images/${p.photo}" alt="${title}の舞台写真" loading="lazy"></a></figure>`
+        : (p.flyer ? `<figure class="past-visual is-flyer"><a href="images/${p.flyer}" ${ext}><img src="images/${p.flyer}" alt="${title}のフライヤー" loading="lazy"></a></figure>` : "");
+      const links = [
+        p.photo && p.flyer ? `<a href="images/${p.flyer}" ${ext}>フライヤーを見る</a>` : "",
+        p.link ? `<a href="${p.link}" ${ext}>${p.linkText || "くわしく見る"} ↗</a>` : "",
+      ].filter(Boolean).join("");
+      return `
+      <article class="past-card reveal ${visual ? "" : "no-visual"}">
+        ${visual}
+        <div class="past-meta">
+          ${p.tag ? `<span class="past-tag">${p.tag}</span>` : ""}
+          <span class="past-date">${p.date || ""}</span>
+          <h3 class="past-name">${title}</h3>
+          ${p.credit ? `<p class="past-credit">${p.credit}</p>` : ""}
+          ${p.place ? `<p class="past-place">${p.place}</p>` : ""}
+          ${p.text ? `<p class="past-text">${p.text}</p>` : ""}
+          ${links ? `<div class="past-links">${links}</div>` : ""}
+        </div>
+      </article>`;
+    }).join("");
     $("past").hidden = false;
+    ["nav-past", "footer-past"].forEach((id) => { const el = $(id); if (el) el.hidden = false; });
   }
-
   /* お知らせ */
   const CAT = { "お知らせ": "cat-info", "公演": "cat-stage", "募集": "cat-join" };
   $("news-list").innerHTML = list(S.news).map((n) => `
@@ -230,8 +254,6 @@
   const header = document.querySelector(".site-header");
   const navLinks = [...nav.querySelectorAll('a[href^="#"]')];
   const sections = navLinks.map((l) => document.querySelector(l.getAttribute("href"))).filter(Boolean);
-  const blobs = [...document.querySelectorAll(".blob")];
-  const words = [...document.querySelectorAll("[data-word]")];
   let ticking = false;
   const onScroll = () => {
     ticking = false;
@@ -239,19 +261,9 @@
     /* スクロールの進み具合の線 */
     const max = document.documentElement.scrollHeight - window.innerHeight;
     header.style.setProperty("--p", max > 0 ? (window.scrollY / max).toFixed(4) : "0");
-    /* 背景がゆっくり遅れて動く（視差） */
-    if (!reduce) {
-      const y = window.scrollY;
-      blobs.forEach((b, i) => b.style.setProperty("--py", (y * (0.06 + 0.04 * i)).toFixed(1)));
-      words.forEach((w) => {
-        const r = w.getBoundingClientRect();
-        /* 下方向に最大30pxだけ動かす（上や横に動かすと見切れるため） */
-        if (r.bottom > 0 && r.top < window.innerHeight) w.style.setProperty("--py", Math.min(30, Math.max(0, -r.top * 0.05)).toFixed(1));
-      });
-    }
     const line = header.getBoundingClientRect().bottom + window.innerHeight * 0.3;
     let current = null;
-    sections.forEach((s) => { if (s.getBoundingClientRect().top <= line) current = s; });
+    sections.forEach((s) => { if (!s.hidden && s.getBoundingClientRect().top <= line) current = s; });
     if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) current = sections[sections.length - 1];
     navLinks.forEach((l) => {
       const on = current && l.getAttribute("href") === "#" + current.id;
