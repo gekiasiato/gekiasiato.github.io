@@ -1,0 +1,69 @@
+[
+  {
+    "id": "2027-spring",
+    "status": "予約受付中",
+    "date": "2027-04-10",
+    "type": "2027年度 新歓公演",
+    "title": "『公演タイトル』",
+    "credit": "脚本：〇〇　／　演出：〇〇",
+    "catch": "キャッチコピー（1〜2行）",
+    "quote": "あらすじの前に出す一言（なければ空に）",
+    "synopsis": "あらすじ。<br>改行したいところには br と書く。",
+    "dateText": "2027年4月10日（土）<br>開場 13:30 ／ 開演 14:00",
+    "runtime": "約90分",
+    "place": "〇〇ホール<br><small>〒000-0000 鳥取県鳥取市〇〇</small>",
+    "mapUrl": "https://www.google.com/maps/search/?api=1&query=〇〇ホール",
+    "access": "徒歩：JR鳥取駅から約10分<br>バス：〇〇下車すぐ",
+    "price": "入場無料（予約制）",
+    "reserveNote": "予約フォームは4/9 20時に締め切ります。",
+    "reserveUrl": "https://forms.gle/xxxxxxxx",
+    "reserveUntil": "2027-04-09 20:00",
+    "schedule": [
+      {
+        "label": "昼の部",
+        "time": "開場 13:30 ／ 開演 14:00"
+      },
+      {
+        "label": "夜の部",
+        "time": "開場 17:30 ／ 開演 18:00"
+      }
+    ],
+    "cast": [
+      {
+        "role": "主人公",
+        "name": "〇〇"
+      },
+      {
+        "role": "友人",
+        "name": "〇〇"
+      }
+    ],
+    "staff": [
+      {
+        "role": "照明",
+        "name": "〇〇"
+      },
+      {
+        "role": "音響",
+        "name": "〇〇"
+      }
+    ],
+    "directorComment": {
+      "name": "〇〇（演出）",
+      "text": "演出からのコメント。"
+    },
+    "notes": "注意事項。（例：上演中の撮影・録音はご遠慮ください）",
+    "poster": "flyer-2027spring.webp",
+    "posterBack": "",
+    "mainVisual": "",
+    "groupPhoto": "",
+    "photos": [],
+    "finishComment": "",
+    "noteLinks": [],
+    "theme": {
+      "bg": "#1f3b57",
+      "accent": "#e0a030",
+      "text": "#ffffff"
+    }
+  }
+]
