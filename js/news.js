@@ -16,7 +16,7 @@
       </article>`;
     }).join("");
     main.innerHTML = `
-    <section class="sec page-head">
+    <section class="sec page-head news-page">
       <div class="container">
         <p class="sec-en">News｜お知らせ</p>
         <h1>お知らせ</h1>

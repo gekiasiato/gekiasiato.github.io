@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   const { boot, ext, img, list } = window.Ashiato;
-  const DOTS = ["#43c943", "#f2c400", "#ff7a1a", "#e91e9b", "#4fc3f7"];
+  const DOTS = ["#192D40"];   // 点の色（紺色）
 
   function sec(en, title, body, id) {
     return body ? `<section class="sec"${id ? ` id="${id}"` : ""}><div class="container"><header class="sec-head reveal"><p class="sec-en">${en}</p><h2>${title}</h2></header>${body}</div></section>` : "";
@@ -28,7 +28,7 @@
         <p class="sec-en">About Us｜劇団紹介・入団案内</p>
         <h1>劇団あしあと<span class="h1-sub">　とは</span></h1>
         <p class="lead">${a.lead || ""}</p>
-        <div class="intro reveal">${list(a.body).map((p) => `<p>${p}</p>`).join("")}</div>
+        <div class="intro-grid"><div class="intro reveal"><p>${list(a.body).join("")}</p></div><img class="intro-logo" src="images/logo.webp" alt="" width="420" height="420"></div>
       </div>
     </section>`;
 

@@ -68,7 +68,7 @@
               <p class="hero-lead">${m.site.catchCopy || ""}</p>
             </div>
           </div>
-          ${photo ? `<div class="hero-photo">${footsteps(9, "photo-steps top")}<img src="${img(photo)}" alt="劇団あしあとの集合写真">${footsteps(9, "photo-steps bottom")}</div>` : ""}
+          ${photo ? `<div class="hero-photo">${footsteps(9, "photo-steps top")}<div class="photo-frame"><img src="${img(photo)}" alt="劇団あしあとの集合写真"></div>${footsteps(9, "photo-steps bottom")}</div>` : ""}
         </div>
         ${noticePanel(m)}
         ${footsteps(16, "hero-steps")}
