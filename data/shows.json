@@ -43,9 +43,8 @@
     "finishComment": "",
     "noteLinks": [],
     "theme": {
-      "bg": "#0d3f9f",
-      "accent": "#c7323e",
-      "text": "#ffffff"
+      "bg": "#CFE3F7",
+      "accent": "#0d3f9f"
     }
   }
 ]

@@ -61,9 +61,8 @@
     "finishComment": "",
     "noteLinks": [],
     "theme": {
-      "bg": "#1f3b57",
-      "accent": "#e0a030",
-      "text": "#ffffff"
+      "bg": "#D6E6F2",
+      "accent": "#1f3b57"
     }
   }
 ]

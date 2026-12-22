@@ -1,8 +1,7 @@
 {
   "previewMode": false,
   "catchCopy": "舞台の上に、<br class=\"sp\">わたしたちのあしあとを。",
-  "heroPhoto": "",
-  "newsLimit": 5,
+  "heroPhoto": "stage-2026winter.jpg",
   "contact": {
     "instagram": {
       "id": "@asiatoridai",
@@ -11,6 +10,10 @@
     "x": {
       "id": "@gekiasi",
       "url": "https://x.com/gekiasi"
+    },
+    "youtube": {
+      "id": "@asiatoridai",
+      "url": "https://www.youtube.com/@asiatoridai"
     },
     "note": {
       "id": "gekidan_ashiato",
@@ -142,7 +145,7 @@
         "a": "もちろんOKです！"
       },
       {
-        "q": "団費は？",
+        "q": "部費は？",
         "a": "月500円です。公演ごとの追加費用等はかかりません。"
       },
       {

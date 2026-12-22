@@ -1,182 +1,153 @@
 /* トップページ（index.html）の表示 */
 (function () {
   "use strict";
-  const { boot, ext, img, list, footsteps, posterTile } = window.Ashiato;
+  const { boot, ext, img, list, footsteps, stripItem } = window.Ashiato;
 
-  function hero(m) {
-    const { site, next, afterglow, mode } = m;
-    let panel = "";
+  /* 一番上に大きく出す集合写真：site.json の heroPhoto。空なら、直近の過去公演の集合写真 */
+  function heroPhotoFile(m) {
+    if (m.site.heroPhoto) return m.site.heroPhoto;
+    const s = m.past.find((x) => x.groupPhoto);
+    return s ? s.groupPhoto : "";
+  }
+
+  function noticePanel(m) {
+    const { next, afterglow, mode } = m;
     if (mode === "reservation" || mode === "announced") {
-      panel = `
-        <p class="np-label">Next Stage</p>
-        <p class="np-type">${next.type || ""}</p>
-        <h2 class="np-title">${next.title || ""}</h2>
-        <dl class="np-info">
-          <div><dt>日時</dt><dd>${next.dateLine || "未定"}</dd></div>
-          <div><dt>会場</dt><dd>${next.placeName || "未定"}</dd></div>
-        </dl>
-        <div class="np-actions">
-          <a class="btn btn-navy" href="${next.url}">公演詳細を見る</a>
-          ${mode === "reservation" ? `<a class="btn btn-red" href="${next.reserveUrl}" ${ext}>チケット予約</a>` : ""}
-        </div>`;
-    } else if (mode === "afterglow") {
-      panel = `
+      const poster = next.poster
+        ? `<a class="np-poster" href="${next.url}"><img src="${img(next.poster)}" alt="${next.titlePlain}のポスター"></a>`
+        : `<a class="np-poster is-blank" href="${next.url}"><span>${next.title || ""}</span></a>`;
+      return `<aside class="hero-notice has-poster" aria-label="次回公演のお知らせ">
+        ${poster}
+        <div>
+          <p class="np-label">Next Stage</p>
+          <p class="np-type">${next.type || ""}</p>
+          <h2 class="np-title">${next.title || ""}</h2>
+          <dl class="np-info">
+            <div><dt>日時</dt><dd>${next.dateLine || "未定"}</dd></div>
+            <div><dt>会場</dt><dd>${next.placeName || "未定"}</dd></div>
+          </dl>
+          <div class="np-actions">
+            <a class="btn btn-navy" href="${next.url}">公演詳細を見る</a>
+            ${mode === "reservation" ? `<a class="btn btn-red" href="${next.reserveUrl}" ${ext}>チケット予約</a>` : ""}
+          </div>
+        </div>
+      </aside>`;
+    }
+    if (mode === "afterglow") {
+      return `<aside class="hero-notice" aria-label="公演のお知らせ">
         <p class="np-label">Thank You</p>
         <p class="np-type">${afterglow.type || ""}</p>
         <h2 class="np-title">${afterglow.title || ""}</h2>
         <p class="np-text">終演しました。ご来場、ありがとうございました。</p>
-        <div class="np-actions"><a class="btn btn-navy" href="${afterglow.url}">公演の記録を見る</a></div>`;
-    } else {
-      panel = `
-        <p class="np-label">Next Stage</p>
-        <h2 class="np-title np-title-sm">次回公演は準備中です</h2>
-        <p class="np-text">決まりしだい、お知らせとSNSでお伝えします。</p>
-        <div class="np-actions">
-          ${m.past.length ? `<a class="btn btn-navy" href="archive.html">過去公演を見る</a>` : ""}
-          <a class="btn btn-line" href="join.html">入団案内</a>
-        </div>`;
+        <div class="np-actions"><a class="btn btn-navy" href="${afterglow.url}">公演の記録を見る</a></div>
+      </aside>`;
     }
-    const logo = site.heroPhoto
-      ? `<img class="hero-photo" src="${img(site.heroPhoto)}" alt="劇団あしあとの活動の様子">`
-      : `<img class="hero-logo" src="images/logo.webp" alt="" width="420" height="420">`;
+    return `<aside class="hero-notice" aria-label="次回公演のお知らせ">
+      <p class="np-label">Next Stage</p>
+      <h2 class="np-title np-title-sm">次回公演は未定です</h2>
+      <p class="np-text">決まりしだい、お知らせとSNSでお伝えします。</p>
+      <div class="np-actions">
+        ${m.past.length ? `<a class="btn btn-navy" href="archive.html">過去公演を見る</a>` : ""}
+        <a class="btn btn-line" href="about.html#join">入団案内</a>
+      </div>
+    </aside>`;
+  }
+
+  function hero(m) {
+    const photo = heroPhotoFile(m);
     return `
-    <section class="hero bg-sky">
+    ${photo ? `<div class="hero-photo"><img src="${img(photo)}" alt="劇団あしあとの集合写真"></div>` : ""}
+    <section class="hero">
       <div class="container hero-inner">
         <div class="hero-brand">
-          <div class="hero-logo-wrap"${site.heroPhoto ? "" : ` aria-hidden="true"`}>${logo}</div>
-          <div class="hero-text">
+          <img class="hero-logo" src="images/logo.webp" alt="" width="420" height="420">
+          <div>
             <p class="hero-kicker">Tottori University Theater Club</p>
             <h1><span class="h1-small">鳥取大学演劇サークル</span><span class="h1-main">劇団あしあと</span></h1>
-            <p class="hero-lead">${site.catchCopy || ""}</p>
+            <p class="hero-lead">${m.site.catchCopy || ""}</p>
           </div>
         </div>
-        <aside class="hero-notice" aria-label="次回公演のお知らせ">${panel}</aside>
+        ${noticePanel(m)}
       </div>
       ${footsteps(16)}
     </section>`;
   }
 
-  function nextSection(m) {
-    const { next, afterglow, mode } = m;
-    if (mode === "reservation" || mode === "announced") {
-      const s = next;
-      const poster = s.poster
-        ? `<a class="next-poster" href="${s.url}"><img src="${img(s.poster)}" alt="${s.titlePlain || ""}のポスター"></a>`
-        : `<a class="next-poster is-blank" href="${s.url}"><span>${s.title || ""}</span></a>`;
-      return `
-      <section class="sec bg-navy next-sec" id="next">
-        <div class="container next-grid">
-          ${poster}
-          <div class="next-body reveal">
-            <p class="sec-en">Next Stage</p>
-            <p class="next-type">${s.type || ""}</p>
-            <h2 class="next-title">${s.title || ""}</h2>
-            ${s.catch ? `<p class="next-catch">${s.catch}</p>` : (s.quote ? `<p class="next-catch">${s.quote}</p>` : "")}
-            <dl class="info-list">
-              <div><dt>日時</dt><dd>${s.dateText || s.dateShort || "未定"}</dd></div>
-              <div><dt>会場</dt><dd>${s.place || "未定"}</dd></div>
-              ${s.price ? `<div><dt>料金</dt><dd>${s.price}</dd></div>` : ""}
-              ${s.reserveNote ? `<div><dt>予約</dt><dd>${s.reserveNote}</dd></div>` : ""}
-            </dl>
-            <div class="actions">
-              <a class="btn btn-light" href="${s.url}">公演の詳細を見る</a>
-              ${mode === "reservation" ? `<a class="btn btn-red" href="${s.reserveUrl}" ${ext}>チケット予約</a>` : ""}
-            </div>
-          </div>
-        </div>
-      </section>`;
-    }
-    if (mode === "afterglow") {
-      const s = afterglow;
-      const pic = s.groupPhoto || list(s.photos)[0] || "";
-      return `
-      <section class="sec bg-navy next-sec" id="next">
-        <div class="container next-grid">
-          ${pic ? `<a class="next-photo" href="${s.url}"><img src="${img(pic)}" alt="${s.titlePlain || ""}の舞台写真"></a>` : `<a class="next-poster is-blank" href="${s.url}"><span>${s.title || ""}</span></a>`}
-          <div class="next-body reveal">
-            <p class="sec-en">Thank You</p>
-            <h2 class="next-title">${s.title || ""}</h2>
-            <p class="next-catch">${s.finishComment || "終演しました。ご来場、ありがとうございました。"}</p>
-            <div class="actions"><a class="btn btn-light" href="${s.url}">公演の記録を見る</a></div>
-          </div>
-        </div>
-      </section>`;
-    }
-    /* 公演未定：高さを抑えた帯だけ */
-    return `
-    <section class="next-compact bg-navy" id="next">
-      <div class="container next-compact-inner">
-        <p><b>NEXT STAGE</b>　次回公演は準備中です。決まりしだい、お知らせします。</p>
-        <a href="join.html">入団案内へ →</a>
-      </div>
-    </section>`;
-  }
-
+  /* お知らせ：幅をおさえた枠。件数が増えたら、この枠の中だけスクロールできる */
   function newsSection(m) {
-    const limit = +m.site.newsLimit || 5;
-    const items = m.news;
-    if (!items.length) return "";
-    const li = (n) => `<li class="reveal"><time>${n.date || ""}</time><span class="chip">${n.category || "お知らせ"}</span><p>${n.link ? `<a href="${n.link}" ${ext}>${n.text}</a>` : n.text}</p></li>`;
+    if (!m.news.length) return "";
+    const li = (n) => `<li><time>${n.date || ""}</time><span class="chip">${n.category || "お知らせ"}</span><p>${n.link ? `<a href="${n.link}" ${ext}>${n.text}</a>` : n.text}</p></li>`;
     return `
-    <section class="sec bg-cream" id="news">
+    <section class="sec" id="news">
       <div class="container">
-        <header class="sec-head"><p class="sec-en">News</p><h2>お知らせ</h2></header>
-        <ul class="news-list">${items.slice(0, limit).map(li).join("")}</ul>
-        ${items.length > limit ? `<details class="more"><summary>これまでのお知らせ（${items.length - limit}件）</summary><ul class="news-list">${items.slice(limit).map(li).join("")}</ul></details>` : ""}
+        <header class="sec-head reveal"><p class="sec-en">News</p><h2>お知らせ</h2></header>
+        <div class="news-box reveal" tabindex="0" role="region" aria-label="お知らせの一覧（スクロールできます）"><ul class="news-list">${m.news.map(li).join("")}</ul></div>
       </div>
     </section>`;
   }
 
+  /* ABOUT US（劇団紹介と入団案内をまとめた簡易版） */
   function aboutSection(m) {
-    const { site } = m, a = site.about || {}, act = site.activity || {};
-    const facts = [["活動日", act.day], ["時間", act.time], ["場所", act.place], ["団員数", act.members]].filter(([, v]) => v);
+    const { site } = m, a = site.about || {}, act = site.activity || {}, j = site.join || {};
+    const facts = [["活動日", act.day], ["時間", act.time], ["場所", act.place], ["団員数", act.members], ["部費", j.fee]].filter(([, v]) => v);
     return `
-    <section class="sec bg-pale" id="about">
+    <section class="sec" id="about">
       <div class="container about-grid">
         <div class="reveal">
-          <header class="sec-head"><p class="sec-en">About</p><h2>劇団あしあとについて</h2></header>
+          <header class="sec-head"><p class="sec-en">About Us</p><h2>劇団あしあとについて</h2></header>
           <p class="lead">${a.lead || ""}</p>
           ${list(a.body).slice(0, 1).map((p) => `<p>${p}</p>`).join("")}
-          <p class="more-link"><a href="about.html">劇団紹介を詳しく見る →</a></p>
+          <div class="actions">
+            <a class="btn btn-navy" href="about.html">劇団紹介を見る</a>
+            <a class="btn btn-line" href="about.html#join">入団案内・見学の申し込み</a>
+          </div>
         </div>
         <dl class="facts reveal">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
       </div>
     </section>`;
   }
 
-  function pastSection(m) {
-    const items = m.past.slice(0, 3);
-    if (!items.length) return "";
+  /* 過去公演：小さなポスターが横に流れる */
+  function archiveSection(m) {
+    if (!m.past.length) return "";
     return `
-    <section class="sec bg-ecru" id="archive">
+    <section class="sec" id="archive">
       <div class="container">
-        <header class="sec-head"><p class="sec-en">Archive</p><h2>これまでのあしあと</h2></header>
-        <div class="tile-grid tiles-3">${items.map(posterTile).join("")}</div>
+        <header class="sec-head reveal"><p class="sec-en">Archive</p><h2>これまでのあしあと</h2></header>
+        <div class="strip" id="strip" aria-label="過去公演（横にスクロールできます）"><div class="strip-track">${m.past.map(stripItem).join("")}</div></div>
         <p class="more-link"><a href="archive.html">過去公演の一覧を見る →</a></p>
       </div>
     </section>`;
   }
 
-  function joinSection(m) {
-    const j = m.site.join || {}, dm = j.dmUrl;
-    return `
-    <section class="sec bg-blue2" id="join">
-      <div class="container join-grid">
-        <div class="reveal">
-          <header class="sec-head"><p class="sec-en">Join Us</p><h2>一緒にあしあとを<br class="sp">残しませんか？</h2></header>
-          <p>${j.notice || ""}</p>
-          ${j.fee ? `<p class="fee"><b>団費</b>　${j.fee}</p>` : ""}
-        </div>
-        <div class="join-actions reveal">
-          <a class="btn btn-navy" href="join.html">入団案内を見る</a>
-          ${dm ? `<a class="btn btn-line" href="${dm}" ${ext}>${j.dmText || "InstagramのDMで見学を申し込む"}</a>` : ""}
-        </div>
-      </div>
-    </section>`;
+  /* 小さなポスターをゆっくり横に流す（数が少ないときは流さない。触れる・指で動かすと止まる） */
+  function flowStrip() {
+    const strip = document.getElementById("strip");
+    if (!strip || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const track = strip.querySelector(".strip-track");
+    if (track.scrollWidth <= strip.clientWidth + 8) return;
+    const clone = track.cloneNode(true);
+    clone.querySelectorAll("a").forEach((a) => { a.tabIndex = -1; });
+    clone.setAttribute("aria-hidden", "true");
+    track.insertAdjacentHTML("beforeend", clone.innerHTML);
+    let paused = false, last = 0;
+    const stop = () => { paused = true; }, go = () => { paused = false; };
+    ["pointerenter", "touchstart", "focusin", "wheel"].forEach((ev) => strip.addEventListener(ev, stop, { passive: true }));
+    ["pointerleave", "touchend", "focusout"].forEach((ev) => strip.addEventListener(ev, () => setTimeout(go, 1500), { passive: true }));
+    const tick = (t) => {
+      if (!paused) {
+        const half = track.scrollWidth / 2;
+        strip.scrollLeft += ((t - last) || 16) * 0.03;
+        if (strip.scrollLeft >= half) strip.scrollLeft -= half;
+      }
+      last = t;
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
   }
 
   boot((m) => {
-    $main().innerHTML = hero(m) + nextSection(m) + newsSection(m) + aboutSection(m) + pastSection(m) + joinSection(m);
+    document.getElementById("main").innerHTML = hero(m) + newsSection(m) + aboutSection(m) + archiveSection(m);
+    flowStrip();
   });
-  function $main() { return document.getElementById("main"); }
 })();
