@@ -10,12 +10,12 @@
 
 | ファイル・フォルダ | 内容 | ふだん触る？ |
 |---|---|---|
-| `data/news.json` | **お知らせ** | ★ 触る |
+| `data/news.json` | **お知らせ**（トップの一覧と、NEWS ページ） | ★ 触る |
 | `data/shows.json` | **公演**（次回公演・過去公演、すべてここ） | ★ 触る |
 | `data/site.json` | 劇団の基本情報（紹介文・活動・入団案内・SNS・YouTube・トップの集合写真・確認モード） | ★ ときどき |
 | `data/shows.example.json` | 公演を追加するときの**書き方の見本**（サイトには出ません） | コピー元にする |
 | `images/` | ロゴ・ポスター・写真などの画像 | 画像を追加するとき |
-| `index.html` `about.html` `stage.html` `archive.html` | 各ページの骨組み | 触らない |
+| `index.html` `news.html` `about.html` `stage.html` `archive.html` | 各ページの骨組み | 触らない |
 | `css/style.css` | 色・デザイン | デザインを変えたいとき |
 | `js/*.js` | 表示のプログラム（ヘッダー・フッターは `js/common.js` で全ページ共通） | 触らない |
 | `robots.txt` `sitemap.xml` `google〇〇〇.html` | 検索エンジン（Google）向けのファイル | **消さない** |
@@ -24,8 +24,9 @@
 ### ページの一覧
 | ページ | 中身 |
 |---|---|
-| `index.html`（TOP） | 一番上に集合写真／ロゴ・劇団名と次回公演のお知らせ／お知らせ（枠の中でスクロール）／劇団紹介・入団案内（簡易版）／過去公演（小さなポスターが横に流れる） |
-| `about.html`（ABOUT US） | 劇団紹介（活動・年間スケジュール・役割・インタビューなど）と、そのあとに続く**入団案内**（`about.html#join`） |
+| `index.html`（TOP） | 左にロゴ・劇団名、右に集合写真、その下に次回公演／お知らせ（枠なし・増えたらスクロール）／劇団紹介・入団案内（簡易版）／過去公演（小さなポスターが横に流れる） |
+| `news.html`（NEWS） | お知らせの全文（新しい順） |
+| `about.html`（ABOUT US） | 劇団紹介（活動・特徴・年間スケジュール・役割・インタビューなど）と、そのあとに続く**入団案内**（`about.html#join`） |
 | `stage.html`（STAGE） | 次回公演の特設ページ。次回公演がないときは「次回公演は未定です」。終演後は過去公演の記録ページとして使う（`stage.html?id=公演のid`） |
 | `archive.html`（ARCHIVE） | 過去公演の一覧。公演名を選ぶと、その公演のページへ |
 
@@ -70,10 +71,13 @@
 - 使わない項目は `""`（空）にするか、項目ごと消すと表示されません
 
 ### お知らせを追加する（`data/news.json`）
-一番上に1件コピーして書き換えます。トップのお知らせは、狭い枠の中に並び、**件数が増えたら枠の中だけスクロール**します。
+一番上に1件コピーして書き換えます。トップのお知らせは、枠なしの「■ 日付 見出し」の一覧で、**件数が増えたら一覧の中だけスクロール**します。
 ```json
-{ "date": "2027.04.01", "category": "募集", "text": "新歓公演を行います！" },
+{ "date": "2027.04.01", "category": "募集", "title": "新歓公演を行います", "text": "本文。\n改行したいところは \\n と書く。" },
 ```
+- `title`（見出し）と `text`（本文）を両方書くと、トップには見出しだけが出て、押すと NEWS ページの本文に飛びます。
+- `text` だけ書くと、その文が見出しとして出ます（短いお知らせ向け）。
+- 外部のページに飛ばしたいときは `"link": "https://..."` を足します。
 
 ### 公演を追加する（`data/shows.json`）
 `data/shows.example.json` の中身（`{ ... }` の1件ぶん）をコピーして、`shows.json` の `[ ]` の中に貼り付け、書き換えます。
@@ -91,10 +95,10 @@
 
 - 公演が1件もない（または全部「過去公演」）ときは、トップに「次回公演は未定です」と表示され、トップのボタンは「過去公演」になります。STAGE のページも「次回公演は未定です」になります。
 - `reserveUntil`（例：`"2027-04-09 20:00"`）を書いておくと、**締切を過ぎたら予約ボタンが自動で消えます**。
-- 終演後は、`finishComment`（終演のコメント）、`photos`（舞台写真）、`groupPhoto`（集合写真）、`noteLinks`（関連note記事）を足すと、そのまま過去公演の記録ページになります。
+- 過去公演のページは、**タイトル・脚本演出 → あらすじ → フライヤー（中央）→ ギャラリー（集合写真・舞台写真）→ スケジュール → 会場・アクセス** の順に表示されます（`poster` `groupPhoto` `photos` `schedule` `place` `access` を書いた分だけ出ます）。`finishComment`（終演のコメント）を足すと、ギャラリーのあとに表示されます。
 
 #### 書ける項目（`data/shows.json`）
-`id` `status` `date`（`2027-04-10` の形）`type` `title` `credit` `catch` `quote` `synopsis` `dateText` `runtime` `place` `mapUrl` `access` `price` `reserveNote` `reserveUrl` `reserveUntil` `schedule` `cast` `staff` `directorComment` `notes` `poster` `posterBack` `mainVisual` `groupPhoto` `photos` `finishComment` `noteLinks` `theme`
+`id` `status` `date`（`2027-04-10` の形）`type` `title` `credit` `catch` `quote` `synopsis` `dateText` `runtime` `place` `mapUrl` `access` `price` `reserveNote` `reserveUrl` `reserveUntil` `schedule` `cast` `staff` `directorComment` `notes` `poster` `posterBack` `mainVisual` `groupPhoto` `photos` `finishComment` `theme`
 （`id` `status` `date` `title` 以外は、使わなければ省略できます）
 
 #### 公演ごとの色（`theme`）
@@ -126,7 +130,7 @@
 2. 「Add file」→「Upload files」で変更したファイルをアップ（フォルダごとドラッグ可）
 3. 「Compare & pull request」→「Create pull request」→ 内容を確認して「Merge pull request」→「Confirm merge」
 
-> ⚠️ `css` や `js` を変えたときは、**全ページ（4つの `.html`）の `?v=〇〇〇〇` を新しい日付に書き換えて**一緒にアップしてください（古いデザインが残るのを防ぎます）。`data` の更新だけなら不要です。
+> ⚠️ `css` や `js` を変えたときは、**全ページ（5つの `.html`）の `?v=〇〇〇〇` を新しい日付に書き換えて**一緒にアップしてください（古いデザインが残るのを防ぎます）。`data` の更新だけなら不要です。
 
 ---
 

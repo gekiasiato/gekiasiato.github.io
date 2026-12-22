@@ -84,13 +84,13 @@
   const footSvgDefs = `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
     <g id="foot"><ellipse cx="0" cy="8" rx="9" ry="13"/><circle cx="-7" cy="-11" r="3"/><circle cx="-1" cy="-14" r="3.2"/><circle cx="5" cy="-12" r="2.8"/><circle cx="9" cy="-7" r="2.4"/></g></defs></svg>`;
   /* あしあと：左から順に歩くように現れる（動きは css の .footsteps use） */
-  function footsteps(n = 9) {
+  function footsteps(n = 9, cls = "") {
     let h = "";
     for (let i = 0; i < n; i++) {
       const up = i % 2 === 1;
       h += `<use href="#foot" style="--i:${i}" transform="translate(${30 + i * 44} ${up ? 22 : 38}) rotate(${80 + (up ? 2 : -2)})${up ? " scale(-1 1)" : ""}"/>`;
     }
-    return `<svg class="footsteps" viewBox="0 0 ${60 + n * 44} 60" aria-hidden="true" focusable="false">${h}</svg>`;
+    return `<svg class="footsteps ${cls}" viewBox="0 0 ${60 + n * 44} 60" aria-hidden="true" focusable="false">${h}</svg>`;
   }
   const svgIcon = (inner) => `<svg class="sns-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${inner}</svg>`;
   const ICONS = {
@@ -125,6 +125,7 @@
   /* ---------- 共通ヘッダー ---------- */
   const NAV = [
     ["home", "index.html", "TOP", "ホーム"],
+    ["news", "news.html", "NEWS", "お知らせ"],
     ["about", "about.html", "ABOUT US", "劇団紹介・入団案内"],
     ["stage", "stage.html", "STAGE", "次回公演"],
     ["archive", "archive.html", "ARCHIVE", "過去公演"],
@@ -227,5 +228,7 @@
     }).catch(showError);
   }
 
-  window.Ashiato = { boot, ext, img, list, $, footsteps, stripItem, fiscalYear, dateDots, setCurrentNav, contactLinks };
+  const br = (s) => String(s || "").replace(/\n/g, "<br>");
+
+  window.Ashiato = { boot, ext, img, list, $, br, footsteps, stripItem, fiscalYear, dateDots, setCurrentNav, contactLinks };
 })();
