@@ -13,6 +13,7 @@
   const list = (a) => (Array.isArray(a) ? a : []);
   const img = (f) => (f ? `images/${f}` : "");
   const pad = (n) => String(n).padStart(2, "0");
+  const esc = (s) => String(s || "").replace(/"/g, "&quot;");
 
   /* ---------- 公演の「状態」（data/shows.json の status に書く言葉） ---------- */
   const STATUS = {
@@ -80,18 +81,22 @@
     return { site, news: list(news), shows: all, next, afterglow, past, reserve, mode };
   }
 
-  /* ---------- 小さな部品 ---------- */
-  const footSvgDefs = `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
-    <g id="foot"><ellipse cx="0" cy="8" rx="9" ry="13"/><circle cx="-7" cy="-11" r="3"/><circle cx="-1" cy="-14" r="3.2"/><circle cx="5" cy="-12" r="2.8"/><circle cx="9" cy="-7" r="2.4"/></g></defs></svg>`;
-  /* あしあと：左から順に歩くように現れる（動きは css の .footsteps use） */
-  function footsteps(n = 9, cls = "") {
-    let h = "";
-    for (let i = 0; i < n; i++) {
-      const up = i % 2 === 1;
-      h += `<use href="#foot" style="--i:${i}" transform="translate(${30 + i * 44} ${up ? 22 : 38}) rotate(${80 + (up ? 2 : -2)})${up ? " scale(-1 1)" : ""}"/>`;
+  /* ---------- 飾り：青い曲線（トップと各ページの見出しの背景） ---------- */
+  function waves() {
+    let p = "";
+    for (let i = 0; i < 14; i++) {
+      const o = 105 + i * 15, b = 80 + i * 6, c = 720 - i * 9, e = -130 + i * 13, f = 180 + i * 18;
+      p += `<path d="M-50 ${o} C230 ${b} 90 ${c} 600 ${555 - i * 3} S1200 ${e} 1520 ${f}"/>`;
     }
-    return `<svg class="footsteps ${cls}" viewBox="0 0 ${60 + n * 44} 60" aria-hidden="true" focusable="false">${h}</svg>`;
+    return `<svg class="waves" aria-hidden="true" viewBox="0 0 1440 630" preserveAspectRatio="none" fill="none" stroke="#8ab8df" stroke-width=".85" opacity=".43">${p}</svg>`;
   }
+  /* 小さな星（写真の角）と足あと（写真の足元） */
+  const STAR = `<svg class="star" aria-hidden="true" viewBox="0 0 100 100" fill="#eb9b39"><path d="M49 0Q49 43 90 49Q51 50 44 95Q43 52 4 47Q44 47 49 0"/><path fill="#184999" d="M83 3Q84 20 100 22Q84 23 82 41Q82 24 65 21Q81 21 83 3"/></svg>`;
+  const TRAIL = `<svg class="trail" aria-hidden="true" viewBox="0 0 120 90" fill="#15499c"><g id="step" transform="translate(9 68) rotate(-62)"><ellipse rx="8" ry="12"/><circle cx="-7" cy="-14" r="3.5"/><circle cy="-17" r="3"/><circle cx="6" cy="-16" r="2.6"/><circle cx="11" cy="-13" r="2"/></g><use href="#step" transform="translate(39 -6)"/><use href="#step" transform="translate(48 -42)"/></svg>`;
+
+  /* 下層ページの見出し（label・タイトル・ひとこと） */
+  const mast = (label, title, sub) => `<div class="mast">${waves()}<div class="label">${label}</div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ""}</div>`;
+
   const svgIcon = (inner) => `<svg class="sns-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${inner}</svg>`;
   const ICONS = {
     instagram: svgIcon(`<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/>`),
@@ -102,11 +107,11 @@
   };
   function contactLinks(site) {
     const c = site.contact || {}, out = [];
-    if (c.instagram && c.instagram.url) out.push({ href: c.instagram.url, name: "Instagram", sub: c.instagram.id, out: true, icon: ICONS.instagram });
-    if (c.x && c.x.url) out.push({ href: c.x.url, name: "X", sub: c.x.id, out: true, icon: ICONS.x });
-    if (c.youtube && c.youtube.url) out.push({ href: c.youtube.url, name: "YouTube", sub: c.youtube.id, out: true, icon: ICONS.youtube });
-    if (c.note && c.note.url) out.push({ href: c.note.url, name: "note", sub: c.note.id, out: true, icon: ICONS.note });
-    if (c.email) out.push({ href: `mailto:${c.email}`, name: "Mail", sub: c.email, out: false, icon: ICONS.mail });
+    if (c.instagram && c.instagram.url) out.push({ href: c.instagram.url, name: "Instagram", out: true, icon: ICONS.instagram });
+    if (c.x && c.x.url) out.push({ href: c.x.url, name: "X", out: true, icon: ICONS.x });
+    if (c.youtube && c.youtube.url) out.push({ href: c.youtube.url, name: "YouTube", out: true, icon: ICONS.youtube });
+    if (c.note && c.note.url) out.push({ href: c.note.url, name: "note", out: true, icon: ICONS.note });
+    if (c.email) out.push({ href: `mailto:${c.email}`, name: "Mail", out: false, icon: ICONS.mail });
     return out;
   }
 
@@ -114,12 +119,9 @@
   function stripItem(s) {
     const pic = s.poster || s.groupPhoto || (list(s.photos)[0] || "");
     const inner = pic
-      ? `<img src="${img(pic)}" alt="${s.titlePlain.replace(/"/g, "&quot;")}のポスター" loading="lazy">`
-      : `<span class="strip-blank">${s.title || ""}</span>`;
-    return `<a class="strip-item" href="${s.url}">
-      <span class="strip-poster">${inner}</span>
-      <span class="strip-date">${s.dateShort}</span><span class="strip-title">${s.title || ""}</span>
-    </a>`;
+      ? `<img src="${img(pic)}" alt="${esc(s.titlePlain)}のポスター" loading="lazy">`
+      : `<span class="poster-blank">${s.title || ""}</span>`;
+    return `<a class="poster" href="${s.url}">${inner}<time>${s.dateShort}</time><span>${s.title || ""}</span></a>`;
   }
 
   /* ---------- 共通ヘッダー ---------- */
@@ -135,24 +137,14 @@
     $("#app-header").outerHTML = `
     <header class="site-header" id="top">
       <a href="index.html" class="brand" aria-label="劇団あしあと トップページへ">
-        <img src="images/logo.webp" alt="" width="40" height="40">
-        <span class="brand-text"><small>鳥取大学演劇サークル</small>劇団あしあと</span>
+        <img src="images/logo.webp" alt="" width="48" height="48">
+        <span><small>鳥取大学演劇サークル</small>劇団あしあと</span>
       </a>
       <nav class="site-nav" id="nav" aria-label="メインメニュー">
-        ${NAV.map(([key, href, en, ja]) => `<a href="${href}" data-nav="${key}"${key === page ? ' aria-current="page"' : ""}><span class="en">${en}</span><span class="ja">${ja}</span></a>`).join("")}
+        ${NAV.map(([key, href, en, ja]) => `<a href="${href}" data-nav="${key}"${key === page ? ' aria-current="page"' : ""}>${en}<span class="ja">${ja}</span></a>`).join("")}
+        <span id="header-ticket"></span>
       </nav>
-      <span class="header-ticket-slot" id="header-ticket"></span>
-      <button class="nav-toggle" aria-expanded="false" aria-controls="nav" aria-label="メニューを開く"><span></span><span></span></button>
     </header>`;
-    const toggle = $(".nav-toggle"), nav = $("#nav");
-    const setMenu = (open) => {
-      toggle.setAttribute("aria-expanded", String(open));
-      toggle.setAttribute("aria-label", open ? "メニューを閉じる" : "メニューを開く");
-      nav.classList.toggle("open", open);
-    };
-    toggle.addEventListener("click", () => setMenu(toggle.getAttribute("aria-expanded") !== "true"));
-    nav.querySelectorAll("a").forEach((l) => l.addEventListener("click", () => setMenu(false)));
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
   }
   function setCurrentNav(key) {
     document.querySelectorAll("[data-nav]").forEach((a) => {
@@ -160,11 +152,11 @@
     });
   }
 
-  /* 予約受付中だけ：ヘッダー右端の予約ボタン＋スマホ下部の固定ボタン */
+  /* 予約受付中だけ：ヘッダーの予約ボタン＋スマホ下部の固定ボタン */
   function renderTicket(m) {
     if (!m.reserve) return;
     const url = m.reserve.reserveUrl;
-    $("#header-ticket").innerHTML = `<a class="btn btn-red header-ticket" href="${url}" ${ext}>チケット予約</a>`;
+    $("#header-ticket").innerHTML = `<a class="header-ticket" href="${url}" ${ext}>チケット予約</a>`;
     document.body.insertAdjacentHTML("beforeend",
       `<a class="reserve-bar" href="${url}" ${ext}><span>${m.reserve.titlePlain || "次回公演"}</span> チケット予約はこちら <b aria-hidden="true">→</b></a>`);
     document.body.classList.add("has-reserve-bar");
@@ -175,18 +167,15 @@
     const links = contactLinks(site);
     $("#app-footer").outerHTML = `
     <footer class="site-footer">
-      <div class="footer-inner">
-        <div class="footer-brand"><img src="images/logo.webp" alt="" width="56" height="56"><p><small>鳥取大学演劇サークル</small>劇団あしあと</p></div>
-        <a href="#" class="to-top" id="to-top">Page Top ↑</a>
-        <nav class="footer-nav" aria-label="フッターメニュー">
-          ${NAV.map(([, href, , ja]) => `<a href="${href}">${ja}</a>`).join("")}
-        </nav>
-        <ul class="footer-sns" aria-label="SNS・連絡先">${links.map((l) => `<li><a href="${l.href}" ${l.out ? ext : ""}>${l.icon}<span>${l.name}</span></a></li>`).join("")}</ul>
-        ${footsteps(14)}
-        <p class="footer-copy">&copy; ${new Date().getFullYear()} Gekidan Ashiato — Tottori University Theater Club</p>
+      <div class="foot">
+        <a class="brand" href="index.html"><img src="images/logo.webp" alt="" width="48" height="48"><span><small>鳥取大学演劇サークル</small>劇団あしあと</span></a>
+        <a href="#" id="to-top">PAGE TOP ↑</a>
       </div>
+      <nav class="links" aria-label="フッターメニュー">${NAV.map(([, href, , ja]) => `<a href="${href}">${ja}</a>`).join("")}</nav>
+      <div class="links" aria-label="SNS・連絡先">${links.map((l) => `<a href="${l.href}" ${l.out ? ext : ""}>${l.icon}${l.name}</a>`).join("")}</div>
+      <small>&copy; ${new Date().getFullYear()} Gekidan Ashiato — Tottori University Theater Club</small>
     </footer>`;
-    /* ページの一番上へ戻る（固定ヘッダーの id に頼らず、スクロールで確実に戻す） */
+    /* ページの一番上へ戻る */
     $("#to-top").addEventListener("click", (e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); });
   }
 
@@ -196,32 +185,51 @@
     const m = document.createElement("meta");
     m.name = "robots"; m.content = "noindex, nofollow";
     document.head.appendChild(m);
-    document.documentElement.classList.add("is-preview");
     document.body.insertAdjacentHTML("afterbegin", '<div class="preview-bar">公開前の確認用ページです（部外秘）</div>');
   }
   function showError(e) {
     console.error(e);
     const main = $("#main");
-    (main || document.body).innerHTML = `<div class="container"><div class="error-box"><strong>表示できませんでした</strong><p>${e.message || e}</p><p class="error-sub">data フォルダのファイルを書き換えた直後なら、書き方のミスが原因のことが多いです（GitHub の「History」から前の版に戻せます）。</p></div></div>`;
+    (main || document.body).innerHTML = `<div class="error-box"><strong>表示できませんでした</strong><p>${e.message || e}</p><p class="error-sub">data フォルダのファイルを書き換えた直後なら、書き方のミスが原因のことが多いです（GitHub の「History」から前の版に戻せます）。</p></div>`;
   }
   function reveal() {
     const els = document.querySelectorAll(".reveal:not(.in)");
     if (!("IntersectionObserver" in window)) { els.forEach((e) => e.classList.add("in")); return; }
     const io = new IntersectionObserver((entries) => {
       entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
-    }, { threshold: 0.08 });
+    }, { threshold: 0.06, rootMargin: "0px 0px -4% 0px" });
     els.forEach((el) => io.observe(el));
+  }
+
+  /* 質問（<details>）の開閉：約0.29秒でなめらかに。縮小モーション設定のときは動かさない */
+  function smoothDetails() {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    document.querySelectorAll("details").forEach((el) => {
+      let anim = null, goal = el.open;
+      el.querySelector("summary").addEventListener("click", (e) => {
+        if (reduce.matches || !el.animate) return;
+        e.preventDefault();
+        const start = el.getBoundingClientRect().height;
+        goal = anim ? !goal : !el.open;
+        if (anim) anim.cancel();
+        el.open = goal;
+        const end = el.getBoundingClientRect().height;
+        el.open = true; el.style.overflow = "hidden";
+        anim = el.animate([{ height: start + "px" }, { height: end + "px" }], { duration: 290, easing: "cubic-bezier(.25,.7,.25,1)" });
+        anim.onfinish = () => { el.open = goal; el.style.overflow = ""; anim = null; };
+      });
+    });
   }
 
   /* ---------- ページ起動 ---------- */
   function boot(renderPage) {
-    document.body.insertAdjacentHTML("afterbegin", footSvgDefs);
     renderHeader();
     loadAll().then((m) => {
       previewMode(m.site);
       renderTicket(m);
       renderPage(m);
       renderFooter(m.site);
+      smoothDetails();
       reveal();
       const warn = m.shows.filter((s) => s.unknownStatus);
       if (warn.length) console.warn("shows.json の status が分からない公演があります（過去公演として扱います）:", warn.map((s) => s.id));
@@ -230,5 +238,5 @@
 
   const br = (s) => String(s || "").replace(/\n/g, "<br>");
 
-  window.Ashiato = { boot, ext, img, list, $, br, footsteps, stripItem, fiscalYear, dateDots, setCurrentNav, contactLinks };
+  window.Ashiato = { boot, ext, img, list, $, br, esc, waves, mast, STAR, TRAIL, stripItem, fiscalYear, dateDots, setCurrentNav, contactLinks };
 })();
