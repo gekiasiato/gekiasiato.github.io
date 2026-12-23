@@ -137,7 +137,7 @@
     $("#app-header").outerHTML = `
     <header class="site-header" id="top">
       <a href="index.html" class="brand" aria-label="劇団あしあと トップページへ">
-        <img src="images/logo.webp" alt="" width="48" height="48">
+        <img src="images/logo-clear.webp" alt="" width="47" height="48">
         <span><small>鳥取大学演劇サークル</small>劇団あしあと</span>
       </a>
       <nav class="site-nav" id="nav" aria-label="メインメニュー">
@@ -168,7 +168,7 @@
     $("#app-footer").outerHTML = `
     <footer class="site-footer">
       <div class="foot">
-        <a class="brand" href="index.html"><img src="images/logo.webp" alt="" width="48" height="48"><span><small>鳥取大学演劇サークル</small>劇団あしあと</span></a>
+        <a class="brand" href="index.html"><img src="images/logo-clear.webp" alt="" width="47" height="48"><span><small>鳥取大学演劇サークル</small>劇団あしあと</span></a>
         <a href="#" id="to-top">PAGE TOP ↑</a>
       </div>
       <nav class="links" aria-label="フッターメニュー">${NAV.map(([, href, , ja]) => `<a href="${href}">${ja}</a>`).join("")}</nav>
@@ -192,7 +192,35 @@
     const main = $("#main");
     (main || document.body).innerHTML = `<div class="error-box"><strong>表示できませんでした</strong><p>${e.message || e}</p><p class="error-sub">data フォルダのファイルを書き換えた直後なら、書き方のミスが原因のことが多いです（GitHub の「History」から前の版に戻せます）。</p></div>`;
   }
+  /* スクロールに合わせた動き：写真と曲線が少しずれて動く（動きを減らす設定のときは動かさない） */
+  /* トップだけ：ヘッダーは最初、写真の上に透明で重なる。スクロールすると、少しずつ元の色（生成り）に戻る */
+  function headerFx() {
+    if (document.body.dataset.page !== "home") return;
+    const root = document.documentElement;
+    const update = () => root.style.setProperty("--h", Math.min(1, window.scrollY / 180).toFixed(3));
+    window.addEventListener("scroll", update, { passive: true });
+    update();
+  }
+  function scrollFx() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const root = document.documentElement;
+    let ticking = false;
+    const update = () => {
+      const max = Math.max(1, root.scrollHeight - innerHeight), y = window.scrollY;
+      root.style.setProperty("--p", Math.min(1, y / max).toFixed(4));
+      root.style.setProperty("--sy", Math.min(1, y / 700).toFixed(4));
+      ticking = false;
+    };
+    window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+  }
   function reveal() {
+    /* 並んだ項目は、順番に少しずつ遅れて現れる */
+    document.querySelectorAll(".row, .role, .poster, .flow li, .grid > div, .photos figure, details, .show").forEach((el) => {
+      if (!el.classList.contains("reveal")) el.classList.add("reveal");
+      el.style.setProperty("--order", Math.min(5, Array.prototype.indexOf.call(el.parentNode.children, el)));
+    });
     const els = document.querySelectorAll(".reveal:not(.in)");
     if (!("IntersectionObserver" in window)) { els.forEach((e) => e.classList.add("in")); return; }
     const io = new IntersectionObserver((entries) => {
@@ -231,6 +259,8 @@
       renderFooter(m.site);
       smoothDetails();
       reveal();
+      scrollFx();
+      headerFx();
       const warn = m.shows.filter((s) => s.unknownStatus);
       if (warn.length) console.warn("shows.json の status が分からない公演があります（過去公演として扱います）:", warn.map((s) => s.id));
     }).catch(showError);

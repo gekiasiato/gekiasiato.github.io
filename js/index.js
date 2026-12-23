@@ -1,7 +1,7 @@
 /* トップページ（index.html）の表示 */
 (function () {
   "use strict";
-  const { boot, ext, img, list, waves, STAR, TRAIL, stripItem, esc } = window.Ashiato;
+  const { boot, ext, img, list, stripItem, esc } = window.Ashiato;
 
   /* 右に出す集合写真：site.json の heroPhoto。空なら、直近の過去公演の集合写真 */
   function heroPhotoFile(m) {
@@ -50,22 +50,56 @@
     </aside>`;
   }
 
-  /* 左にロゴ・劇団名、右に白い縁とテープ付きの集合写真 */
+  /* トップの大きな写真：集合写真・舞台写真から最大6枚を、順にゆっくり切り替える */
+  function heroPhotos(m) {
+    const list = [];
+    if (m.site.heroPhoto) list.push(m.site.heroPhoto);
+    m.past.forEach((s) => { if (s.groupPhoto) list.push(s.groupPhoto); });
+    m.past.forEach((s) => (s.photos || []).forEach((p) => list.push(p)));
+    return list.filter((p, i) => p && list.indexOf(p) === i).slice(0, 6);
+  }
   function hero(m) {
-    const photo = heroPhotoFile(m), cap = heroCaption(m);
+    const ph = heroPhotos(m);
     return `
-    <div class="hero${photo ? "" : " no-photo"}">
-      ${waves()}
-      <div class="title">
-        <img class="logo" src="images/logo.webp" alt="" width="420" height="420">
+    <div class="cover${ph.length ? "" : " no-photo"}" id="cover">
+      ${ph.map((p, i) => `<div class="slide${i === 0 ? " on" : ""}"><img src="${img(p)}" alt="" ${i ? 'loading="lazy"' : ""}></div>`).join("")}
+      <div class="copy">
+        <img class="badge" src="images/logo-clear.webp" alt="" width="1000" height="1020">
         <div class="label">TOTTORI UNIVERSITY THEATER CLUB</div>
         <h1><small>鳥取大学演劇サークル</small>劇団あしあと</h1>
         <p>${m.site.catchCopy || ""}</p>
       </div>
-      ${photo ? `<figure><img src="${img(photo)}" alt="劇団あしあとの集合写真"><figcaption><span>GEKIDAN ASHIATO</span><span>${cap}</span></figcaption>${STAR}${TRAIL}</figure>` : ""}
+      <a class="scroll" href="#main-start" aria-label="下へスクロール"><span>SCROLL</span><i></i></a>
+      ${ph.length > 1 ? `<div class="ctrl"><div class="bars">${ph.map((_, i) => `<button type="button" aria-label="${i + 1}枚目の写真"><i></i></button>`).join("")}</div><button type="button" class="pause" aria-label="自動で切り替えるのを止める">ⅠⅠ</button></div>` : ""}
     </div>`;
   }
-
+  /* 切り替え：約6秒ごと。バーを押すとその写真へ、右の ⅠⅠ で停止（「動きを減らす」設定のときは自動で動かない） */
+  function slideshow() {
+    const box = document.getElementById("cover");
+    if (!box) return;
+    const slides = box.querySelectorAll(".slide"), bars = box.querySelectorAll(".bars button"), pb = box.querySelector(".pause");
+    if (slides.length < 2) return;
+    const DUR = 6000, reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let cur = 0, timer = null, playing = !reduce;
+    box.style.setProperty("--dur", DUR + "ms");
+    if (reduce) box.classList.add("still");
+    const show = (n) => {
+      cur = (n + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle("on", i === cur));
+      bars.forEach((b, i) => { b.classList.remove("on"); b.classList.toggle("done", i < cur || (!playing && i === cur)); });
+      if (playing) { void box.offsetWidth; bars[cur].classList.add("on"); }
+    };
+    const loop = () => { clearTimeout(timer); if (playing) timer = setTimeout(() => { show(cur + 1); loop(); }, DUR); };
+    bars.forEach((b, i) => b.addEventListener("click", () => { show(i); loop(); }));
+    pb.addEventListener("click", () => {
+      playing = !playing;
+      pb.textContent = playing ? "ⅠⅠ" : "▶";
+      pb.setAttribute("aria-label", playing ? "自動で切り替えるのを止める" : "自動で切り替える");
+      show(cur); loop();
+    });
+    if (reduce) { pb.textContent = "▶"; }
+    show(0); loop();
+  }
   /* お知らせ：日付と見出しの一覧。くわしくは news.html */
   function newsSection(m) {
     if (!m.news.length) return "";
@@ -92,44 +126,16 @@
       </div></section>`;
   }
 
-  /* 過去公演：ポスターが並ぶ（数が多いと、ゆっくり横に流れる） */
+  /* 過去公演：ポスターが順に現れて並ぶ */
   function archiveSection(m) {
     if (!m.past.length) return "";
     return `<section class="sec reveal" id="archive"><div class="label">ARCHIVE</div><h2>これまでのあしあと</h2>
-      <div class="strip" id="strip" aria-label="過去公演"><div class="strip-track">${m.past.map(stripItem).join("")}</div></div>
+      <div class="strip" aria-label="過去公演"><div class="strip-track">${m.past.map(stripItem).join("")}</div></div>
       <a class="more" href="archive.html">過去公演の一覧を見る</a></section>`;
   }
 
-  /* ポスターが横幅を超えるときだけ、ゆっくり流す（触れる・指で動かすと止まる） */
-  function flowStrip() {
-    const strip = document.getElementById("strip");
-    if (!strip || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const track = strip.querySelector(".strip-track");
-    if (track.scrollWidth <= strip.clientWidth + 8) return;
-    strip.classList.add("flowing");
-    const clone = track.cloneNode(true);
-    clone.querySelectorAll("a").forEach((a) => { a.tabIndex = -1; });
-    track.setAttribute("data-orig", "1");
-    track.insertAdjacentHTML("beforeend", clone.innerHTML);
-    let paused = false, last = 0, pos = 0;
-    const stop = () => { paused = true; }, go = () => { pos = strip.scrollLeft; paused = false; };
-    ["pointerenter", "touchstart", "focusin", "wheel"].forEach((ev) => strip.addEventListener(ev, stop, { passive: true }));
-    ["pointerleave", "touchend", "focusout"].forEach((ev) => strip.addEventListener(ev, () => setTimeout(go, 1500), { passive: true }));
-    const tick = (t) => {
-      if (!paused) {
-        const half = track.scrollWidth / 2;
-        pos += ((t - last) || 16) * 0.03;
-        if (pos >= half) pos -= half;
-        strip.scrollLeft = pos;
-      }
-      last = t;
-      requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  }
-
   boot((m) => {
-    document.getElementById("main").innerHTML = `<div class="wrap">${hero(m)}${ticket(m)}${newsSection(m)}${aboutSection(m)}${archiveSection(m)}</div>`;
-    flowStrip();
+    document.getElementById("main").innerHTML = `${hero(m)}<div class="wrap" id="main-start">${ticket(m)}${newsSection(m)}${aboutSection(m)}${archiveSection(m)}</div>`;
+    slideshow();
   });
 })();

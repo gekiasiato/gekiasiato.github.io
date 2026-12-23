@@ -34,7 +34,7 @@
     if (site.contact && site.contact.email) buttons += `<a class="line" href="mailto:${site.contact.email}">メールで申し込む</a>`;
 
     let html = `${mast("ABOUT US　／　劇団紹介・入団案内", "劇団あしあととは", a.lead || "")}
-    <div class="intro"><div class="prose"><p>${list(a.body).join("")}</p></div><img class="intro-logo" src="images/logo.webp" alt="" width="420" height="420"></div>`;
+    <div class="intro"><div class="prose"><p>${list(a.body).join("")}</p></div><img class="intro-logo" src="images/logo-clear.webp" alt="" width="1000" height="1020"></div>`;
 
     html += sec("ACTIVITY", "活動について",
       (facts.length ? `<dl class="facts wide">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>` : "") +
