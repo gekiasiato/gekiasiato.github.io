@@ -53,7 +53,7 @@
     const many = items.length > 1;
     let W = 0, pos = 0, paused = reduce, timer = null, down = false, sx = 0, sl = 0;
     if (many && !reduce) {
-      items.forEach((c) => { for (let k = 0; k < 2; k++) { const x = c.cloneNode(true); x.setAttribute("aria-hidden", "true"); el.appendChild(x); } });
+      for (let k = 0; k < 2; k++) items.forEach((c) => { const x = c.cloneNode(true); x.setAttribute("aria-hidden", "true"); el.appendChild(x); });
     }
     const setup = () => { W = (many && !reduce && el.children[items.length]) ? el.children[items.length].offsetLeft - el.children[0].offsetLeft : el.scrollWidth; if (many && !reduce) { el.scrollLeft = pos = W; } };
     if (many && !reduce) { if (document.readyState === "complete") setup(); else window.addEventListener("load", setup); setTimeout(setup, 600); }
